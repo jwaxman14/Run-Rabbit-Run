@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run Rabbit Run 100 — Crew & Pacer Guide</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.65; color: #2d3748; background: #f7f8fa;
+  }
+  img, svg { max-width: 100%; display: block; }
+  a { color: #2b6cb0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== LAYOUT ===== */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #1a365d 0%, #2c5282 40%, #e67e22 100%);
+    color: #fff; text-align: center; padding: 3.5rem 1.25rem 2.5rem;
+  }
+  .hero h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: .35rem; }
+  .hero .subtitle { font-size: 1.15rem; opacity: .9; font-weight: 400; margin-bottom: 1.2rem; }
+  .hero .meta { font-size: .88rem; opacity: .75; line-height: 1.6; }
+
+  /* ===== TABLE OF CONTENTS ===== */
+  .toc {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 1.5rem 1.75rem; margin: -1.5rem auto 2rem; position: relative; z-index: 2;
+    max-width: 720px; box-shadow: 0 4px 12px rgba(0,0,0,.06);
+  }
+  .toc h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; color: #718096; margin-bottom: .75rem; }
+  .toc ol { padding-left: 1.25rem; }
+  .toc li { margin-bottom: .35rem; font-size: .95rem; }
+  .toc a { font-weight: 500; }
+
+  /* ===== SECTIONS ===== */
+  section { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    padding: 2rem 1.75rem; margin-bottom: 1.5rem; }
+  section h2 {
+    font-size: 1.55rem; font-weight: 700; color: #1a365d;
+    border-bottom: 3px solid #e67e22; padding-bottom: .4rem; margin-bottom: 1.25rem;
+  }
+  section h3 { font-size: 1.15rem; font-weight: 700; color: #2c5282; margin: 1.5rem 0 .6rem; }
+  section h4 { font-size: 1rem; font-weight: 600; color: #4a5568; margin: 1.1rem 0 .4rem; }
+  p { margin-bottom: .85rem; }
+  ul, ol { margin-bottom: .85rem; padding-left: 1.4rem; }
+  li { margin-bottom: .35rem; }
+
+  /* ===== CALLOUT BOXES ===== */
+  .callout {
+    border-left: 4px solid; border-radius: 6px; padding: 1rem 1.15rem; margin: 1.1rem 0;
+    font-size: .94rem;
+  }
+  .callout.tip    { border-color: #38a169; background: #f0fff4; }
+  .callout.warn   { border-color: #dd6b20; background: #fffaf0; }
+  .callout.danger { border-color: #e53e3e; background: #fff5f5; }
+  .callout.info   { border-color: #3182ce; background: #ebf8ff; }
+  .callout strong  { display: block; margin-bottom: .3rem; }
+
+  /* ===== TABLES ===== */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 640px; }
+  th { background: #1a365d; color: #fff; text-align: left; padding: .6rem .7rem; font-weight: 600; white-space: nowrap; }
+  td { padding: .55rem .7rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7fafc; }
+  .crew-yes { color: #276749; font-weight: 600; }
+  .crew-no  { color: #9b2c2c; }
+  .crew-ltd { color: #b7791f; font-weight: 500; }
+
+  /* ===== ELEVATION PROFILE ===== */
+  .elev-wrap { margin: 1.5rem 0; }
+  .elev-wrap svg { width: 100%; height: auto; }
+  .elev-label { font-size: 10px; fill: #4a5568; font-family: inherit; }
+  .elev-label-sm { font-size: 8px; fill: #718096; font-family: inherit; }
+
+  /* ===== SEGMENT CARDS ===== */
+  .seg-card {
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.15rem 1.25rem; margin-bottom: 1rem;
+    transition: box-shadow .2s;
+  }
+  .seg-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,.07); }
+  .seg-card .seg-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+  .seg-card .seg-head h4 { margin: 0; font-size: 1.05rem; color: #1a365d; }
+  .seg-card .seg-stats { font-size: .82rem; color: #718096; white-space: nowrap; }
+  .seg-card .seg-body { margin-top: .6rem; font-size: .93rem; }
+  .seg-card .seg-crew { margin-top: .5rem; padding: .5rem .75rem; background: #ebf8ff; border-radius: 5px; font-size: .88rem; }
+  .seg-card .seg-crew strong { color: #2b6cb0; }
+
+  /* ===== CHECKLIST ===== */
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { position: relative; padding-left: 1.6rem; margin-bottom: .45rem; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: #a0aec0; font-size: 1.1rem; }
+
+  /* ===== ACCORDION ===== */
+  details { border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: .6rem; }
+  details summary {
+    padding: .75rem 1rem; cursor: pointer; font-weight: 600; color: #2c5282;
+    list-style: none; display: flex; align-items: center; gap: .5rem;
+  }
+  details summary::before { content: '▸'; transition: transform .2s; display: inline-block; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details summary::-webkit-details-marker { display: none; }
+  details .details-body { padding: .25rem 1rem 1rem; font-size: .93rem; }
+
+  /* ===== FOOTER ===== */
+  footer { text-align: center; padding: 2rem 1rem; font-size: .82rem; color: #a0aec0; }
+
+  /* ===== GLOSSARY ===== */
+  .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .75rem; }
+  .glossary-item { background: #f7fafc; border-radius: 6px; padding: .75rem 1rem; }
+  .glossary-item dt { font-weight: 700; color: #2c5282; font-size: .92rem; }
+  .glossary-item dd { font-size: .88rem; margin-top: .2rem; }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff; }
+    .hero { background: #1a365d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section { box-shadow: none; break-inside: avoid; }
+    .toc { box-shadow: none; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.65rem; }
+    section { padding: 1.25rem 1rem; }
+    .toc { padding: 1rem 1.15rem; }
+    .seg-card .seg-head { flex-direction: column; }
+    table { font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>Run Rabbit Run 100</h1>
+  <div class="subtitle">The Complete Crew &amp; Pacer Guide</div>
+  <div class="meta">
+    ~101 miles · ~20,391 ft climbing · 6,750–10,568 ft elevation<br>
+    Steamboat Springs, Colorado · Mid-September<br>
+    <em>A guide for first-time crew members and pacers — no ultrarunning experience required</em>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<div class="container">
+<nav class="toc">
+  <h2>What's Inside</h2>
+  <ol>
+    <li><a href="#glossary">Glossary — Ultra Jargon Decoded</a></li>
+    <li><a href="#overview">What Is This Race?</a></li>
+    <li><a href="#course">The Course at a Glance</a></li>
+    <li><a href="#elevation">Elevation Profile</a></li>
+    <li><a href="#segments">Course Segments — Detailed Breakdown</a></li>
+    <li><a href="#aidstations">Aid Stations — The Full Table</a></li>
+    <li><a href="#crewing">What Does a Crew Member Do?</a></li>
+    <li><a href="#pacing">What Does a Pacer Do?</a></li>
+    <li><a href="#logistics">RRR-Specific Crew &amp; Pacer Logistics</a></li>
+    <li><a href="#rules">Official Race Rules — Key Points</a></li>
+    <li><a href="#weather">Weather &amp; Altitude — What to Expect</a></li>
+    <li><a href="#gear">Gear &amp; Supply Checklists</a></li>
+    <li><a href="#timeline">Sample Crew Timeline</a></li>
+    <li><a href="#tips">Tips, Mistakes &amp; Mental Models</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== 1. GLOSSARY ==================== -->
+<section id="glossary">
+  <h2>1. Glossary — Ultra Jargon Decoded</h2>
+  <p>If you've never been around ultrarunning before, you'll hear a lot of unfamiliar terms thrown around. Here's a plain-English guide to the most important ones.</p>
+  <div class="glossary-grid">
+    <div class="glossary-item"><dt>Aid Station (AS)</dt><dd>A checkpoint along the course where runners can get food, water, and sometimes medical attention. Think of it as a pit stop.</dd></div>
+    <div class="glossary-item"><dt>Crew</dt><dd>A support team (usually 1–3 people) that meets the runner at designated aid stations to provide personal supplies, encouragement, and help.</dd></div>
+    <div class="glossary-item"><dt>Pacer</dt><dd>A person who runs alongside the runner during later portions of the race for safety, navigation, and morale. Pacers cannot physically assist (carry gear, push, pull).</dd></div>
+    <div class="glossary-item"><dt>Drop Bag</dt><dd>A bag of supplies the runner packs before the race that race volunteers transport to specific aid stations. A backup system when crew can't be there.</dd></div>
+    <div class="glossary-item"><dt>Cutoff</dt><dd>A mandatory time limit at certain aid stations. If a runner arrives after the cutoff, they are pulled from the race. Non-negotiable.</dd></div>
+    <div class="glossary-item"><dt>DNF</dt><dd>"Did Not Finish." Dropping out of the race, whether by choice or by missing a cutoff.</dd></div>
+    <div class="glossary-item"><dt>Tortoise / Hare</dt><dd>RRR's two start waves. Tortoises start at 9 AM (36-hr limit). Hares start at 1 PM (30-hr limit). Same course, different clocks.</dd></div>
+    <div class="glossary-item"><dt>Bonk / Blow Up</dt><dd>Running out of energy due to inadequate fueling or going out too hard. The runner "hits the wall" and slows dramatically.</dd></div>
+    <div class="glossary-item"><dt>GI Distress</dt><dd>Gastrointestinal issues — nausea, vomiting, diarrhea. Extremely common in ultras, especially at altitude. A leading cause of DNFs.</dd></div>
+    <div class="glossary-item"><dt>Power Hike</dt><dd>Walking uphill at a brisk, purposeful pace. In mountain ultras, this is a racing strategy, not a sign of defeat.</dd></div>
+    <div class="glossary-item"><dt>Vert / Vertical</dt><dd>Total elevation gained during the race (climbing). RRR has ~20,000 ft — roughly 4× the height of the Grand Canyon.</dd></div>
+    <div class="glossary-item"><dt>Trekking Poles</dt><dd>Collapsible hiking poles runners use for stability and power on climbs and descents. Very common at RRR.</dd></div>
+  </div>
+</section>
+
+<!-- ==================== 2. OVERVIEW ==================== -->
+<section id="overview">
+  <h2>2. What Is This Race?</h2>
+  <p>The Run Rabbit Run 100 (RRR) is a 101-mile ultramarathon held every September in Steamboat Springs, Colorado. Runners traverse the mountains of the Routt National Forest and the Park Range of the Rocky Mountains, climbing over 20,000 feet over the course of 30–36 hours.</p>
+
+  <p>To put this in perspective: a standard road marathon is 26.2 miles on flat pavement. RRR is <strong>nearly four marathons back-to-back</strong>, on mountain trails, at altitudes between 6,700 and 10,568 feet, through at least one full night, in conditions that can range from warm sunshine to near-blizzard.</p>
+
+  <h3>Why Does Your Runner Need You?</h3>
+  <p>A 100-mile race is not just a physical test — it's a logistics operation. Runners cannot carry 30+ hours of food, clothing, and supplies on their bodies. They rely on crew members to resupply them at key points and pacers to keep them safe, moving, and mentally intact during the hardest hours.</p>
+  <p>Research shows that social support is one of the strongest predictors of finishing a 100-miler. You're not just carrying snacks — <strong>you are an essential part of the team.</strong></p>
+
+  <div class="callout info">
+    <strong>Two Start Times, Same Course</strong>
+    <strong>Tortoises</strong> start Friday at 9:00 AM with a 36-hour time limit (finish by Saturday 9:00 PM).<br>
+    <strong>Hares</strong> start Friday at 1:00 PM with a 30-hour time limit (finish by Saturday 7:00 PM).<br>
+    Your crew schedule depends entirely on which wave your runner is in. The guide will reference both throughout.
+  </div>
+
+  <h3>The Course in One Sentence</h3>
+  <p>Runners start at the base of Steamboat Ski Resort, climb to the summit of Mount Werner (10,568 ft), descend to Fish Creek Falls and climb back out, traverse alpine ridgelines and golden aspen-lined singletrack along the Continental Divide, descend through town, loop Emerald Mountain, then reverse back through the high country to summit Mt. Werner one final time before descending to the finish.</p>
+</section>
+
+<!-- ==================== 3. COURSE AT A GLANCE ==================== -->
+<section id="course">
+  <h2>3. The Course at a Glance</h2>
+  <p>The RRR course is a complex mix of out-and-back segments and loops. Runners visit some aid stations twice. The terrain includes steep ski-resort trails, technical rocky singletrack, flowing forest paths, dirt roads, and brief town sections.</p>
+
+  <h3>Key Course Facts</h3>
+  <ul>
+    <li><strong>Distance:</strong> ~101 miles</li>
+    <li><strong>Elevation gain:</strong> ~20,391 ft</li>
+    <li><strong>Lowest point:</strong> ~6,750 ft (Olympian Hall, downtown Steamboat Springs)</li>
+    <li><strong>Highest point:</strong> 10,568 ft (Mount Werner summit — visited twice)</li>
+    <li><strong>Trail surfaces:</strong> Packed dirt, rocky singletrack, forest roads, ski area trails, brief paved sections in town</li>
+    <li><strong>Night running:</strong> All runners will run through at least one full night</li>
+  </ul>
+
+  <h3>Understanding the Course Shape</h3>
+  <p>Think of the course as a "lollipop with a stick." Runners go <em>out</em> from the ski base through the high mountains to town (the stick), do a loop around Emerald Mountain (the lollipop), then retrace their steps back through the mountains to the ski base. Because of this, runners pass through several aid stations <strong>twice</strong> — once on the way out and once on the way back. This is important for crew planning because you can see your runner at the same location at two very different points in the race.</p>
+</section>
+
+<!-- ==================== 4. ELEVATION PROFILE ==================== -->
+<section id="elevation">
+  <h2>4. Elevation Profile</h2>
+  <p>This simplified profile shows the major elevation changes across the course. The horizontal axis is approximate mileage; the vertical axis is elevation in feet. Aid stations with crew access are marked.</p>
+
+  <div class="elev-wrap">
+    <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation profile of Run Rabbit Run 100 — Generated from official GPX course data">
+  <defs>
+    <linearGradient id="elevGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#2c5282;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#2c5282;stop-opacity:0.1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="300" fill="#f7fafc" rx="6"/>
+  <line x1="60" y1="209.1" x2="770" y2="209.1" stroke="#ddd" stroke-dasharray="2,2" stroke-width="0.5"/>
+  <line x1="60" y1="157.9" x2="770" y2="157.9" stroke="#ddd" stroke-dasharray="2,2" stroke-width="0.5"/>
+  <line x1="60" y1="106.7" x2="770" y2="106.7" stroke="#ddd" stroke-dasharray="2,2" stroke-width="0.5"/>
+  <line x1="60" y1="55.6" x2="770" y2="55.6" stroke="#ddd" stroke-dasharray="2,2" stroke-width="0.5"/>
+  <text x="55" y="253.0" font-size="10" text-anchor="end" font-family="inherit">6,700'</text>
+  <text x="55" y="212.1" font-size="10" text-anchor="end" font-family="inherit">7,500'</text>
+  <text x="55" y="160.9" font-size="10" text-anchor="end" font-family="inherit">8,500'</text>
+  <text x="55" y="109.7" font-size="10" text-anchor="end" font-family="inherit">9,500'</text>
+  <text x="55" y="58.6" font-size="10" text-anchor="end" font-family="inherit">10,500'</text>
+  <text x="55" y="33.0" font-size="10" text-anchor="end" font-family="inherit">11,000'</text>
+  <line x1="60" y1="30" x2="60" y2="250" stroke="black" stroke-width="1"/>
+  <polygon points="60,250 60.0,232.1 63.6,217.1 67.1,194.0 70.7,173.6 74.3,150.9 77.9,128.4 81.4,112.4 85.0,94.8 88.5,81.7 92.1,64.5 95.6,60.7 99.2,68.4 102.7,61.4 106.3,62.0 109.9,66.4 113.4,72.1 117.0,73.3 120.5,70.4 124.1,70.8 127.6,73.4 131.2,80.0 134.7,84.0 138.3,95.9 141.8,101.5 145.4,109.0 149.0,109.9 152.5,115.4 156.1,123.6 159.6,137.1 163.2,156.2 166.7,168.6 170.3,188.6 173.8,205.7 177.4,206.9 181.0,209.1 184.5,196.0 188.1,176.5 191.6,165.1 195.2,144.3 198.7,129.0 202.3,119.4 205.8,112.2 209.4,109.2 212.9,104.0 216.5,99.6 220.0,91.4 223.6,87.0 227.1,80.8 230.7,82.7 234.3,86.0 237.8,82.8 241.4,79.7 244.9,73.6 248.5,69.9 252.0,61.4 255.6,54.6 259.1,55.0 262.7,57.5 266.2,64.9 269.8,70.3 273.4,74.6 276.9,77.5 280.5,78.8 284.0,80.2 287.6,77.3 291.1,74.3 294.7,77.3 298.2,81.0 301.8,81.5 305.3,89.2 308.9,90.6 312.5,96.1 316.0,101.3 319.6,109.5 323.1,114.1 326.7,119.6 330.2,120.8 333.8,126.0 337.4,131.7 340.9,136.9 344.5,141.4 348.0,142.4 351.6,148.1 355.1,153.3 358.7,159.4 362.2,167.4 365.8,167.3 369.3,169.8 372.9,181.4 376.4,189.1 380.0,197.3 383.6,209.2 387.1,216.6 390.7,221.3 394.2,226.9 397.8,231.9 401.3,237.4 404.9,240.6 408.4,244.5 412.4,247.2 415.9,245.3 419.5,232.2 423.0,219.1 426.6,207.6 430.1,194.5 433.7,173.3 437.2,170.3 440.8,175.8 444.3,186.2 447.9,195.5 451.4,194.6 455.0,188.4 458.6,180.4 462.1,174.0 465.7,178.0 469.2,183.4 472.8,188.8 476.3,193.6 479.9,199.5 483.4,205.7 487.0,211.8 490.5,217.1 494.1,222.0 497.6,233.1 501.2,248.3 504.8,248.0 508.4,247.5 512.0,245.0 515.5,240.8 519.1,233.2 522.6,230.6 526.2,224.7 529.7,220.1 533.3,213.1 536.8,202.9 540.4,192.3 543.9,186.4 547.5,175.8 551.0,168.4 554.6,167.6 558.2,167.8 561.7,166.3 565.3,148.1 568.8,137.7 572.4,124.0 575.9,110.0 579.5,98.8 583.0,89.7 586.6,82.0 590.1,80.5 593.7,75.6 597.2,76.6 600.8,80.7 604.4,77.8 607.9,79.3 611.5,74.4 615.0,73.4 618.6,67.7 622.1,59.3 625.7,51.6 629.2,52.1 632.8,55.0 636.3,57.5 639.9,61.4 643.4,65.9 647.0,70.3 650.5,64.5 654.1,63.7 657.7,64.7 661.2,65.0 664.8,71.1 668.3,72.3 671.9,77.1 675.4,84.5 679.0,86.2 682.5,89.2 686.1,82.2 689.6,79.7 693.2,71.9 696.7,70.9 700.3,68.4 703.8,72.6 707.4,72.1 711.0,63.0 714.5,63.4 718.1,62.5 721.6,66.1 725.2,62.2 728.7,67.6 732.3,84.9 735.8,97.4 739.4,115.1 743.0,129.8 746.5,146.1 750.1,157.0 753.6,171.1 757.2,184.4 760.7,198.5 764.3,209.9 767.8,221.0 771.4,230.6 771.5,230.6 770.0,250 60,250" fill="url(#elevGrad)" stroke="none"/>
+  <polyline points="60.0,232.1 63.6,217.1 67.1,194.0 70.7,173.6 74.3,150.9 77.9,128.4 81.4,112.4 85.0,94.8 88.5,81.7 92.1,64.5 95.6,60.7 99.2,68.4 102.7,61.4 106.3,62.0 109.9,66.4 113.4,72.1 117.0,73.3 120.5,70.4 124.1,70.8 127.6,73.4 131.2,80.0 134.7,84.0 138.3,95.9 141.8,101.5 145.4,109.0 149.0,109.9 152.5,115.4 156.1,123.6 159.6,137.1 163.2,156.2 166.7,168.6 170.3,188.6 173.8,205.7 177.4,206.9 181.0,209.1 184.5,196.0 188.1,176.5 191.6,165.1 195.2,144.3 198.7,129.0 202.3,119.4 205.8,112.2 209.4,109.2 212.9,104.0 216.5,99.6 220.0,91.4 223.6,87.0 227.1,80.8 230.7,82.7 234.3,86.0 237.8,82.8 241.4,79.7 244.9,73.6 248.5,69.9 252.0,61.4 255.6,54.6 259.1,55.0 262.7,57.5 266.2,64.9 269.8,70.3 273.4,74.6 276.9,77.5 280.5,78.8 284.0,80.2 287.6,77.3 291.1,74.3 294.7,77.3 298.2,81.0 301.8,81.5 305.3,89.2 308.9,90.6 312.5,96.1 316.0,101.3 319.6,109.5 323.1,114.1 326.7,119.6 330.2,120.8 333.8,126.0 337.4,131.7 340.9,136.9 344.5,141.4 348.0,142.4 351.6,148.1 355.1,153.3 358.7,159.4 362.2,167.4 365.8,167.3 369.3,169.8 372.9,181.4 376.4,189.1 380.0,197.3 383.6,209.2 387.1,216.6 390.7,221.3 394.2,226.9 397.8,231.9 401.3,237.4 404.9,240.6 408.4,244.5 412.4,247.2 415.9,245.3 419.5,232.2 423.0,219.1 426.6,207.6 430.1,194.5 433.7,173.3 437.2,170.3 440.8,175.8 444.3,186.2 447.9,195.5 451.4,194.6 455.0,188.4 458.6,180.4 462.1,174.0 465.7,178.0 469.2,183.4 472.8,188.8 476.3,193.6 479.9,199.5 483.4,205.7 487.0,211.8 490.5,217.1 494.1,222.0 497.6,233.1 501.2,248.3 504.8,248.0 508.4,247.5 512.0,245.0 515.5,240.8 519.1,233.2 522.6,230.6 526.2,224.7 529.7,220.1 533.3,213.1 536.8,202.9 540.4,192.3 543.9,186.4 547.5,175.8 551.0,168.4 554.6,167.6 558.2,167.8 561.7,166.3 565.3,148.1 568.8,137.7 572.4,124.0 575.9,110.0 579.5,98.8 583.0,89.7 586.6,82.0 590.1,80.5 593.7,75.6 597.2,76.6 600.8,80.7 604.4,77.8 607.9,79.3 611.5,74.4 615.0,73.4 618.6,67.7 622.1,59.3 625.7,51.6 629.2,52.1 632.8,55.0 636.3,57.5 639.9,61.4 643.4,65.9 647.0,70.3 650.5,64.5 654.1,63.7 657.7,64.7 661.2,65.0 664.8,71.1 668.3,72.3 671.9,77.1 675.4,84.5 679.0,86.2 682.5,89.2 686.1,82.2 689.6,79.7 693.2,71.9 696.7,70.9 700.3,68.4 703.8,72.6 707.4,72.1 711.0,63.0 714.5,63.4 718.1,62.5 721.6,66.1 725.2,62.2 728.7,67.6 732.3,84.9 735.8,97.4 739.4,115.1 743.0,129.8 746.5,146.1 750.1,157.0 753.6,171.1 757.2,184.4 760.7,198.5 764.3,209.9 767.8,221.0 771.4,230.6 771.5,230.6" fill="none" stroke="#2c5282" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="60.0" y="265" font-size="10" text-anchor="middle" font-family="inherit">0</text>
+  <text x="130.3" y="265" font-size="10" text-anchor="middle" font-family="inherit">10</text>
+  <text x="200.6" y="265" font-size="10" text-anchor="middle" font-family="inherit">20</text>
+  <text x="270.9" y="265" font-size="10" text-anchor="middle" font-family="inherit">30</text>
+  <text x="341.2" y="265" font-size="10" text-anchor="middle" font-family="inherit">40</text>
+  <text x="411.5" y="265" font-size="10" text-anchor="middle" font-family="inherit">50</text>
+  <text x="481.8" y="265" font-size="10" text-anchor="middle" font-family="inherit">60</text>
+  <text x="552.1" y="265" font-size="10" text-anchor="middle" font-family="inherit">70</text>
+  <text x="622.4" y="265" font-size="10" text-anchor="middle" font-family="inherit">80</text>
+  <text x="692.7" y="265" font-size="10" text-anchor="middle" font-family="inherit">90</text>
+  <text x="770.0" y="265" font-size="10" text-anchor="middle" font-family="inherit">101</text>
+  <line x1="60" y1="250" x2="770" y2="250" stroke="black" stroke-width="1"/>
+  <text x="770" y="285" font-size="12" font-weight="bold" font-family="inherit">Miles</text>
+  <circle cx="60.0" cy="240.5" r="3" fill="green" stroke="white" stroke-width="1"/>
+  <text x="60.0" y="232.5" font-size="7" text-anchor="middle" font-family="inherit" fill="green">Start</text>
+  <circle cx="91.6" cy="52.1" r="3" fill="#1a365d" stroke="white" stroke-width="1"/>
+  <text x="91.6" y="44.1" font-size="7" text-anchor="middle" font-family="inherit" fill="#1a365d">Mt Werner (4.5)</text>
+  <circle cx="179.5" cy="206.7" r="3" fill="#9b59b6" stroke="white" stroke-width="1"/>
+  <text x="179.5" y="198.7" font-size="7" text-anchor="middle" font-family="inherit" fill="#9b59b6">Fish Cr Falls (17)</text>
+  <circle cx="221.7" cy="87.0" r="3" fill="#1a365d" stroke="white" stroke-width="1"/>
+  <text x="221.7" y="79.0" font-size="7" text-anchor="middle" font-family="inherit" fill="#1a365d">Long Lk (23)</text>
+  <circle cx="263.9" cy="62.0" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="263.9" y="54.0" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Summit Lk (29)</text>
+  <circle cx="292.0" cy="75.8" r="3" fill="#1a365d" stroke="white" stroke-width="1"/>
+  <text x="292.0" y="67.8" font-size="7" text-anchor="middle" font-family="inherit" fill="#1a365d">Billy's (33)</text>
+  <circle cx="362.3" cy="167.4" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="362.3" y="159.4" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Dry Lk (43)</text>
+  <circle cx="418.5" cy="246.3" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="418.5" y="238.3" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Olympian (51)</text>
+  <circle cx="446.6" cy="171.5" r="3" fill="#1a365d" stroke="white" stroke-width="1"/>
+  <text x="446.6" y="163.5" font-size="7" text-anchor="middle" font-family="inherit" fill="#1a365d">Lane/Pain (55)</text>
+  <circle cx="502.9" cy="248.4" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="502.9" y="240.4" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Olympian (63)</text>
+  <circle cx="552.1" cy="167.1" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="552.1" y="159.1" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Dry Lk (70)</text>
+  <circle cx="622.4" cy="65.9" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="622.4" y="57.9" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Summit Lk (80)</text>
+  <circle cx="678.6" cy="86.5" r="3" fill="#e67e22" stroke="white" stroke-width="1"/>
+  <text x="678.6" y="78.5" font-size="7" text-anchor="middle" font-family="inherit" fill="#e67e22">Long Lk (88)</text>
+  <circle cx="727.8" cy="63.2" r="3" fill="#1a365d" stroke="white" stroke-width="1"/>
+  <text x="727.8" y="55.2" font-size="7" text-anchor="middle" font-family="inherit" fill="#1a365d">Mt Werner (95)</text>
+  <circle cx="770.0" cy="240.5" r="3" fill="green" stroke="white" stroke-width="1"/>
+  <text x="770.0" y="232.5" font-size="7" text-anchor="middle" font-family="inherit" fill="green">Finish</text>
+  <text x="10" y="15" font-size="10" font-weight="bold" font-family="inherit">Legend:</text>
+  <circle cx="15" cy="25" r="2" fill="#e67e22"/>
+  <text x="25" y="27" font-size="8" font-family="inherit">Crew Access</text>
+  <circle cx="15" cy="35" r="2" fill="#9b59b6"/>
+  <text x="25" y="37" font-size="8" font-family="inherit">Foot/Bike Only</text>
+  <circle cx="15" cy="45" r="2" fill="#1a365d"/>
+  <text x="25" y="47" font-size="8" font-family="inherit">No Crew Access</text>
+</svg>
+  </div>
+
+  <div class="callout info">
+    <strong>How to Read This Profile</strong>
+    The orange dots mark aid stations where crew members can access their runner. Notice the early Fish Creek Falls out-and-back (the sharp dip near mile 17) — that's the steepest, most technical descent on the course, and runners must climb right back out of it. The first half then descends from the alpine zone to town, and the second half climbs right back up. The profile is roughly symmetrical around Olympian Hall at the halfway point.
+  </div>
+</section>
+
+<!-- ==================== 5. SEGMENTS ==================== -->
+<section id="segments">
+  <h2>5. Course Segments — Detailed Breakdown</h2>
+  <p>Here's every major segment of the course, what it's like, and what you (as crew or pacer) should know about each one. Segments are listed in the order your runner will encounter them.</p>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 1: Start → Mt. Werner</h4>
+      <span class="seg-stats">~4.5 mi · +3,682 ft · Steep climb</span>
+    </div>
+    <div class="seg-body">
+      <p>The race begins at the Steamboat Ski Resort base and immediately climbs to the summit of Mount Werner (10,568 ft) via the Zig-Zag hiking trail and Storm Peak Challenge Trail. This is one of the steepest sustained climbs on the entire course — over 3,600 feet in about 4.5 miles.</p>
+      <p><strong>What your runner is feeling:</strong> Fresh but hopefully disciplined. The single biggest pacing mistake at RRR is going too hard on this opening climb. Smart runners walk the entire thing.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> No crew access at Mt. Werner. You won't see your runner again until much later. Make sure everything is dialed at the start — nutrition loaded, pack organized, gear checked.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 2: Mt. Werner → Fish Creek Falls (out &amp; back) → Long Lake</h4>
+      <span class="seg-stats">~18.5 mi · –3,000/+3,000 ft · The early crucible</span>
+    </div>
+    <div class="seg-body">
+      <p>From Mt. Werner, runners descend steeply through the Fish Creek drainage to <strong>Fish Creek Falls</strong> (~7,500 ft) — a roughly 6-mile descent that is the most technical section on the entire course. Steep rock steps, exposed roots, and grades exceeding 25%. Then — having seen it going down — <strong>they climb right back up the same way</strong>. This out-and-back is one of the only sections where runners heading down will meet other runners heading up.</p>
+      <p>After climbing back out, runners reach <strong>Long Lake</strong> (~9,850 ft) before continuing to the high alpine.</p>
+      <p><strong>What your runner is feeling:</strong> The steep, technical descent requires intense focus — rolled ankles are a real threat. The climb back out is brutally steep. Early in the race, legs are still fresh, but this section takes a toll on quads that will be felt for the remaining 80+ miles.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> Fish Creek Falls has <strong>absolutely NO vehicle access</strong> — crew can only reach it on foot or bicycle. Most crews skip this station entirely. Long Lake has limited crew access. <strong>You likely won't see your runner between the start and Summit Lake.</strong></div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 3: Long Lake → Summit Lake</h4>
+      <span class="seg-stats">~6 mi · +500 ft · Into the high alpine</span>
+    </div>
+    <div class="seg-body">
+      <p>From Long Lake, runners continue climbing to <strong>Summit Lake</strong> (10,316 ft) — the highest aid station on the course. This is where the race enters the high alpine zone along Buffalo Pass and the Continental Divide.</p>
+      <p><strong>What your runner is feeling:</strong> The altitude starts to bite. Breathing is noticeably harder. GI issues may begin for unacclimatized runners. But the scenery is spectacular.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> Summit Lake gained crew access starting in 2025 — verify with current race manual. This is your <strong>first realistic crew point since the start</strong>. Your runner will be ~29 miles in and several hours into the race. No vehicles allowed on Buffalo Pass Road above Dry Lake.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 4: Summit Lake → Billy's Rabbit Hole → Dry Lake</h4>
+      <span class="seg-stats">~14 mi · –2,060 ft · Rolling alpine + Flash of Gold</span>
+    </div>
+    <div class="seg-body">
+      <p>This section runs along the Wyoming Trail / Continental Divide through rolling alpine meadows, passing the minimal Billy's Rabbit Hole aid station (famous for its pizza). Then comes the <strong>Flash of Gold Trail</strong> — almost universally cited as the highlight of the entire course. Roughly 10 miles of gently downhill trail — a mix of flowing singletrack and powerline road segments — through dense aspen groves, typically turning gold in mid-September.</p>
+      <p><strong>What your runner is feeling:</strong> If they've paced well, this is the reward section. The gentle downhill through golden aspens is a highlight they'll remember forever.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> Dry Lake has crew access but <strong>NO parking</strong> — you must carpool or arrange drop-off. Billy's Rabbit Hole has no crew access. Plan your Dry Lake visit carefully.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 5: Dry Lake → Olympian Hall (1st pass)</h4>
+      <span class="seg-stats">~8 mi · –1,542 ft · Spring Creek descent to town</span>
+    </div>
+    <div class="seg-body">
+      <p>The gorgeous Spring Creek Trail — singletrack with 15 bridges, wildflowers, and lush vegetation — carries runners down to Steamboat Springs and <strong>Olympian Hall</strong>, the major crew point in downtown.</p>
+      <p><strong>What your runner is feeling:</strong> Relief at dropping to lower elevation. Legs may be feeling the pounding from the descent. Reaching town at mile ~51 is a huge mental boost.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> <strong>This is your most important crew stop.</strong> Olympian Hall at mile ~51 is the halfway point and a full-service crew access point. Plan to spend 5–10 minutes maximum. Have everything laid out and ready. Pacer exchange is available here.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 6: Emerald Mountain Loop</h4>
+      <span class="seg-stats">~12 mi · +1,460/–1,460 ft · Town loop</span>
+    </div>
+    <div class="seg-body">
+      <p>A ~13-mile loop up and around Emerald Mountain using trails like Morning Gloria, Lupine, and Emerald Meadows. Moderate elevation (6,750–8,235 ft), less technical than the alpine sections. Runners pass through the Lane of Pain aid station mid-loop.</p>
+      <p><strong>What your runner is feeling:</strong> This often coincides with nightfall (Tortoises) or late night (Hares). Fatigue is real. The lower elevation and moderate terrain help them find a rhythm.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> No crew access on the loop itself. Your runner returns to <strong>Olympian Hall at ~mile 63</strong> — your second crew stop there. This is a critical reset before the long climb back to the alpine zone.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 7: Olympian Hall → Dry Lake → Summit Lake (return)</h4>
+      <span class="seg-stats">~17 mi · +3,500 ft · The big return climb</span>
+    </div>
+    <div class="seg-body">
+      <p>Now the course reverses. Runners climb back up through Spring Creek, past Dry Lake (mile ~70), and all the way back to Summit Lake (mile ~80). This 3,500-foot climb back to the alpine zone — done 65+ miles into the race, likely in darkness — is where the race is truly won or lost.</p>
+      <p><strong>What your runner is feeling:</strong> This is the hardest section of the race mentally and physically. Fatigue, altitude, darkness, and the knowledge of what's still ahead combine to create a crucible. GI issues peak here. Dark thoughts are normal.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> You can see your runner at Dry Lake (~mi 70) and Summit Lake (~mi 80). <strong>Both are critical.</strong> Your runner may be in rough shape. Be calm, positive, efficient. Don't ask "how are you feeling?" — ask "what do you need?" Details in the crewing section below.</div>
+  </div>
+
+  <div class="seg-card">
+    <div class="seg-head">
+      <h4>Segment 8: Summit Lake → Long Lake → Mt. Werner → Finish</h4>
+      <span class="seg-stats">~21 mi · rolling then –3,465 ft · The final push</span>
+    </div>
+    <div class="seg-body">
+      <p>From Summit Lake (mile ~80), runners continue along the Wyoming Trail to <strong>Long Lake</strong> (mile ~88, elevation 9,895 ft) — a rolling high-altitude traverse. The <strong>Long Lake cutoff (5:30 PM Saturday)</strong> is the make-or-break checkpoint for many runners. If they're there with margin, they'll likely finish.</p>
+      <p>From Long Lake, runners retrace the Mountain View Trail back to the summit of <strong>Mt. Werner</strong> one final time (~mile 95, cutoff 7:45 PM). The final Werner climb is approximately 460 feet of gain — a power hike at 90+ miles. Then comes the steep descent via the Thunderhead Hiking Trail and ski runs, dropping 3,500 feet back to the base area finish.</p>
+      <p><strong>What your runner is feeling:</strong> A complex mix of survival-mode exhaustion and building excitement. The final climb is a grind. But once they crest Mt. Werner and start the descent, the finish is <em>real</em>. Tears are common. If your runner has a pacer, this is where they earn their keep — keeping them moving, fed, and on the trail through the final miles.</p>
+    </div>
+    <div class="seg-crew"><strong>Crew note:</strong> Long Lake has limited crew access — this is your last chance to see your runner before the finish. No crew access on Mt. Werner. After Long Lake, <strong>get to the finish line!</strong> Your runner needs to see you there. The final descent is steep and hard on trashed legs — they may be moving slowly. Be patient. Cheer loudly.</div>
+  </div>
+</section>
+
+<!-- ==================== 6. AID STATIONS ==================== -->
+<section id="aidstations">
+  <h2>6. Aid Stations — The Full Table</h2>
+  <p>This table shows every aid station, its approximate mile marker, elevation, cutoff times, and — most importantly for you — whether crew access is available. <strong>Always verify with the current year's race manual</strong>, as details can change.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Aid Station</th>
+          <th>Mile</th>
+          <th>Elev (ft)</th>
+          <th>Cutoff</th>
+          <th>Crew?</th>
+          <th>Pacer?</th>
+          <th>Drop Bag?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td><strong>Start</strong> (Ski Base)</td><td>0.0</td><td>6,886</td>
+          <td>T: 9AM / H: 1PM</td><td class="crew-yes">Yes</td><td>—</td><td>—</td>
+        </tr>
+        <tr>
+          <td>2</td><td>Mt. Werner</td><td>~4.5</td><td>10,568</td>
+          <td>3:30 PM</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>3</td><td>Fish Creek Falls</td><td>~17</td><td>~7,546</td>
+          <td>6:00 PM</td><td class="crew-ltd">Foot/bike only</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>4</td><td>Long Lake</td><td>~23</td><td>~9,885</td>
+          <td>—</td><td class="crew-ltd">Limited</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>5</td><td><strong>Summit Lake</strong></td><td>~29</td><td>10,374</td>
+          <td>—</td><td class="crew-yes">Yes (2025+)</td><td class="crew-ltd">Tortoise only</td><td>Check manual</td>
+        </tr>
+        <tr>
+          <td>6</td><td>Billy's Rabbit Hole</td><td>~33</td><td>10,105</td>
+          <td>—</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>7</td><td><strong>Dry Lake</strong></td><td>~43</td><td>8,314</td>
+          <td>—</td><td class="crew-yes">Yes (no parking)</td><td class="crew-ltd">Tortoise only</td><td>Check</td>
+        </tr>
+        <tr>
+          <td>8</td><td>Spring Creek TH</td><td>~49</td><td>~7,200</td>
+          <td>—</td><td class="crew-no">No</td><td class="crew-ltd">Tortoise only</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>9</td><td><strong>Olympian Hall</strong> (1st)</td><td>~51</td><td>~6,772</td>
+          <td>2:30 AM</td><td class="crew-yes">Yes</td><td class="crew-ltd">Tortoise only</td><td class="crew-yes">Yes</td>
+        </tr>
+        <tr>
+          <td>10</td><td>Ridge Road</td><td>~55</td><td>~7,200</td>
+          <td>—</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>11</td><td>Lane of Pain</td><td>~55</td><td>8,235</td>
+          <td>—</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>12</td><td><strong>Olympian Hall</strong> (2nd)</td><td>~63</td><td>~6,732</td>
+          <td>7:45 AM</td><td class="crew-yes">Yes</td><td class="crew-ltd">Tortoise only</td><td class="crew-yes">Yes</td>
+        </tr>
+        <tr>
+          <td>13</td><td><strong>Dry Lake</strong> (2nd)</td><td>~70</td><td>8,314</td>
+          <td>10:00 AM</td><td class="crew-yes">Yes (no parking)</td><td class="crew-ltd">Tortoise only</td><td>Check</td>
+        </tr>
+        <tr>
+          <td>14</td><td>Billy's Rabbit Hole (2nd)</td><td>~76</td><td>10,105</td>
+          <td>—</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>15</td><td><strong>Summit Lake</strong> (2nd)</td><td>~80</td><td>10,374</td>
+          <td>3:00 PM</td><td class="crew-yes">Yes (2025+)</td><td class="crew-ltd">Tortoise only</td><td>Check</td>
+        </tr>
+        <tr>
+          <td>16</td><td><strong>Long Lake</strong> (2nd)</td><td>~88</td><td>9,895</td>
+          <td>5:30 PM</td><td class="crew-ltd">Limited</td><td class="crew-ltd">Tortoise only</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>17</td><td>Mt. Werner (final)</td><td>~95</td><td>10,568</td>
+          <td>7:45 PM</td><td class="crew-no">No</td><td class="crew-no">No</td><td class="crew-no">No</td>
+        </tr>
+        <tr>
+          <td>18</td><td><strong>Finish</strong></td><td>~101</td><td>6,886</td>
+          <td>T: 9PM Sat / H: 7PM Sat</td><td>—</td><td>—</td><td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <strong>Critical Vehicle Restrictions</strong>
+    There is <strong>NO vehicle access above Dry Lake on Buffalo Pass Road.</strong> Driving past the restriction will result in your runner's <strong>disqualification</strong>. Fish Creek Falls also has no vehicle access — crew reaches it only on foot or by bicycle. Take these restrictions seriously.
+  </div>
+</section>
+
+<!-- ==================== 7. CREWING ==================== -->
+<section id="crewing">
+  <h2>7. What Does a Crew Member Do?</h2>
+  <p>If you've never crewed an ultra before, here's the most important thing to understand: <strong>you are pit crew, chef, therapist, and logistics coordinator rolled into one.</strong> Your job is to get your runner in and out of aid stations as quickly and efficiently as possible, with everything they need for the next segment.</p>
+
+  <h3>The Core Crew Responsibilities</h3>
+
+  <h4>Before the Race</h4>
+  <ul>
+    <li><strong>Know the plan.</strong> Sit down with your runner before race day and go through every crew-access aid station. What food do they want? What gear changes are planned? Write it down.</li>
+    <li><strong>Pack and organize crew bins.</strong> Use clearly labeled bags or bins for each aid station stop. Having the right stuff at the right place at the right time is 80% of crewing.</li>
+    <li><strong>Know the drive.</strong> Study the drive routes between crew-access aid stations. Some are on dirt roads. Some take much longer than you'd expect. Build in buffer time — you need to arrive <em>before</em> your runner does.</li>
+    <li><strong>Charge devices.</strong> Your phone, a portable charger, and your runner's tracking device (if applicable). You'll be checking the live tracker constantly.</li>
+  </ul>
+
+  <h4>At Each Aid Station</h4>
+  <ol>
+    <li><strong>Set up before they arrive.</strong> Lay out food, drinks, and gear changes on a tarp or camp chair so everything is visible and accessible. Time is precious — don't make them dig through bags.</li>
+    <li><strong>Refill nutrition and hydration.</strong> Top off water bottles/bladder with the drink mix they want. Restock food in their pack. Have backup options if they're feeling nauseous (salty broth, ginger ale, simple crackers).</li>
+    <li><strong>Manage gear changes.</strong> Swap headlamp batteries. Add/remove layers based on upcoming conditions. Fresh socks if they want them.</li>
+    <li><strong>Quick body check.</strong> Look for chafing, blisters, swelling. Apply lube, blister care, or tape as needed. Don't force care they don't want.</li>
+    <li><strong>Keep them moving.</strong> The longer they sit, the harder it is to start again. Aim for <strong>5–10 minutes maximum</strong> at each stop. The chair is the enemy of the ultrarunner.</li>
+  </ol>
+
+  <h4>Between Aid Stations</h4>
+  <ul>
+    <li><strong>Track your runner.</strong> Use the race's live tracking system to estimate when they'll arrive at the next crew point.</li>
+    <li><strong>Drive to the next crew point.</strong> Build in extra time for mountain driving, parking, and walking to the actual aid station.</li>
+    <li><strong>Rest when you can.</strong> You'll be up all night too. Nap in the car when you have a long gap. Eat real food. Stay hydrated yourself.</li>
+    <li><strong>Prepare for the next stop.</strong> Based on how your runner looked, adjust the plan. If they were nauseous, prepare gentler food options. If they were cold, have warm layers ready.</li>
+  </ul>
+
+  <div class="callout tip">
+    <strong>The Golden Rule of Crewing</strong>
+    Don't ask "How are you feeling?" — they're running 100 miles; the answer is always "bad." Instead ask: <strong>"What do you need?"</strong> Keep it solution-oriented. Be calm, positive, and efficient. Your energy directly affects theirs.
+  </div>
+
+  <h3>What to Say (and Not Say)</h3>
+  <details>
+    <summary>Communication Tips</summary>
+    <div class="details-body">
+      <p><strong>Good things to say:</strong></p>
+      <ul>
+        <li>"What do you need right now?"</li>
+        <li>"You're doing great — you're right on schedule."</li>
+        <li>"The next section is [distance] to [aid station]. You've got this."</li>
+        <li>"Let's get you fueled up and back out there."</li>
+        <li>"You trained for this. Trust the training."</li>
+      </ul>
+      <p><strong>Things to avoid:</strong></p>
+      <ul>
+        <li>"You look terrible." (They know.)</li>
+        <li>"Are you sure you want to keep going?" (Unless they bring it up first.)</li>
+        <li>"You're behind schedule." (Unhelpful. Reframe as "here's where you are relative to cutoffs.")</li>
+        <li>"I'm so tired from waiting." (They don't need your fatigue on top of theirs.)</li>
+        <li>Anything about other runners' progress unless your runner specifically asks.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>If Your Runner Wants to Quit</summary>
+    <div class="details-body">
+      <p>This is one of the hardest moments in crewing. Most runners will have at least one low point where they consider dropping. Here's how to handle it:</p>
+      <ul>
+        <li><strong>Don't panic.</strong> Low points are normal and usually temporary.</li>
+        <li><strong>Address physical needs first.</strong> Often "I want to quit" actually means "I'm cold/hungry/in pain." Get food and warm layers on them.</li>
+        <li><strong>Use the "next aid station" technique.</strong> "Don't decide here — just get to the next aid station and decide there." Moving forward often restores morale.</li>
+        <li><strong>Respect their autonomy.</strong> If they are medically compromised (hypothermia, severe GI issues, injury), support their decision to stop. Safety always comes first.</li>
+        <li><strong>Know your runner's pre-race wishes.</strong> Some runners will tell you before the race: "Don't let me quit unless I'm injured." Others will say "If I want to stop, support me." Have this conversation before race day.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<!-- ==================== 8. PACING ==================== -->
+<section id="pacing">
+  <h2>8. What Does a Pacer Do?</h2>
+  <p>A pacer runs (or hikes) alongside the runner during the later portions of the race. At RRR, <strong>only Tortoises may have pacers</strong> — Hares race without pacers entirely (they are considered individual competitors). Tortoise pacers are limited to one at a time, and exchanges happen only at designated points. Exceptions: runners over 60 may have a pacer for the entire course, and all runners (including Hares) may have unlimited pacers from the gondola building to the finish.</p>
+
+  <h3>Why Pacers Exist</h3>
+  <p>By mile 50–60+, runners are sleep-deprived, physically wrecked, and often navigating technical mountain terrain in the dark. A pacer provides:</p>
+  <ul>
+    <li><strong>Safety:</strong> An extra set of eyes on the trail, especially at night. Watching for wrong turns, trip hazards, wildlife, and signs of hypothermia or medical distress.</li>
+    <li><strong>Navigation:</strong> Helping spot trail markers, especially when the runner's focus and cognition are impaired.</li>
+    <li><strong>Pacing:</strong> Keeping the runner on schedule — not going too fast on descents (saving quads) or too slow on flats.</li>
+    <li><strong>Morale:</strong> Conversation, encouragement, distraction from pain. Sometimes just silent companionship is enough.</li>
+    <li><strong>Accountability:</strong> Making sure the runner eats, drinks, and puts on layers when needed. A fatigued runner will forget all of these.</li>
+  </ul>
+
+  <h3>Pacer Rules at RRR</h3>
+  <div class="callout danger">
+    <strong>Critical: Hares Get NO Pacers</strong>
+    Per the official race rules, <strong>Hares may not have pacers at any point</strong> on the course (except the gondola building to finish section, where all runners may have unlimited pacers). Hares are considered individual competitors. Physical assistance from other runners is also prohibited for Hares.
+  </div>
+  <ul>
+    <li><strong>Tortoises:</strong> Pacers at designated exchange points only (Dry Lake, Spring Creek TH, Olympian Hall). One pacer at a time.</li>
+    <li><strong>Hares:</strong> No pacers permitted. Hares race as individual competitors.</li>
+    <li><strong>Exception:</strong> Runners over 60 may have one pacer for the entire course.</li>
+    <li><strong>Exception:</strong> All runners (including Hares) may have unlimited pacers from the gondola building to the finish.</li>
+    <li>Pacers may <strong>not</strong> carry gear for the runner.</li>
+    <li>Pacers may <strong>not</strong> physically assist the runner (no pushing, pulling, or supporting).</li>
+    <li>Pacers must be self-sufficient — bring your own food, water, headlamp, and layers.</li>
+    <li><strong>Always verify current-year pacer rules in the race manual.</strong></li>
+  </ul>
+
+  <h3>How to Pace Well</h3>
+
+  <h4>Before Your Pacing Leg</h4>
+  <ul>
+    <li><strong>Know the route.</strong> Study the segment you're pacing. Know the distance, elevation changes, terrain, and aid stations ahead.</li>
+    <li><strong>Know the cutoffs.</strong> Calculate what pace is needed to make upcoming cutoffs. Be ready to gently enforce this.</li>
+    <li><strong>Be rested and fueled.</strong> You need to be strong when your runner is weak. Sleep and eat before your shift.</li>
+    <li><strong>Pack for worst-case weather.</strong> Layers, rain shell, headlamp, extra batteries, snacks for yourself.</li>
+  </ul>
+
+  <h4>During Your Pacing Leg</h4>
+  <ul>
+    <li><strong>Match their pace, don't set it.</strong> Run behind or beside them, not in front (unless they ask you to lead).</li>
+    <li><strong>Remind them to eat and drink.</strong> Set a timer on your watch — every 20–30 minutes, prompt them: "Time to eat something" or "Take a drink."</li>
+    <li><strong>Read the mood.</strong> Sometimes they want to talk. Sometimes they want silence. Follow their lead.</li>
+    <li><strong>Stay positive but honest.</strong> "You're moving well" when they are. If they're slowing dangerously near a cutoff, be direct: "We need to pick it up a bit to make the next cutoff."</li>
+    <li><strong>Watch for danger signs:</strong> Stumbling/uncoordinated movement, slurred speech, confusion about where they are, uncontrollable shivering, or inability to keep any food/water down. These may require medical intervention.</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>The Pacer's Hardest Job</strong>
+    Your runner will likely go through a very dark period — physically and mentally. They may cry, get angry, say they're done. Your job is to stay calm, keep them moving forward, and help them through it. Don't try to fix their emotions. Just be there. Say: "I know this is hard. Let's just get to the next marker." Most low points pass within 30–60 minutes if the runner keeps moving and gets food in.
+  </div>
+</section>
+
+<!-- ==================== 9. RRR LOGISTICS ==================== -->
+<section id="logistics">
+  <h2>9. RRR-Specific Crew &amp; Pacer Logistics</h2>
+  <p>Now that you understand what crewing and pacing involve in general, here's how it all applies to the specific geography and logistics of Run Rabbit Run.</p>
+
+  <h3>Your Realistic Crew Access Points</h3>
+  <p>Out of 18 aid stations, you can realistically crew at these locations (listed in order):</p>
+  <ol>
+    <li><strong>Start</strong> (mi 0) — See them off, final check</li>
+    <li><strong>Summit Lake</strong> (mi ~29) — First real crew point. Several hours in (Tortoise). New for 2025.</li>
+    <li><strong>Dry Lake</strong> (mi ~43) — No parking, drop off pacer and leave. Carpool required.</li>
+    <li><strong>Olympian Hall</strong> (mi ~51) — The big one. Full access. Halfway point.</li>
+    <li><strong>Olympian Hall</strong> (mi ~63) — Second pass. Critical pre-climb reset.</li>
+    <li><strong>Dry Lake</strong> (mi ~70) — Second pass. Runner may be struggling.</li>
+    <li><strong>Summit Lake</strong> (mi ~80) — Second pass. Deep in the race.</li>
+    <li><strong>Long Lake</strong> (mi ~88) — Limited access. Last chance before the final push.</li>
+    <li><strong>Finish</strong> (mi ~101) — Be there. Period.</li>
+  </ol>
+
+  <h3>Driving Between Crew Points</h3>
+  <div class="callout info">
+    <strong>Key Driving Considerations</strong>
+    <ul>
+      <li>Buffalo Pass Road is a <strong>dirt mountain road</strong> — rough, narrow, and slow. Allow much more time than GPS suggests.</li>
+      <li>Dry Lake and Summit Lake are accessed via Buffalo Pass Road. <strong>No vehicle access above Dry Lake</strong> — violating this = disqualification.</li>
+      <li>Olympian Hall is in downtown Steamboat Springs — easy to access, parking can be busy.</li>
+      <li>Plan drives <em>before</em> race day. Do a reconnaissance drive if possible.</li>
+      <li>Cell service is unreliable or nonexistent at many mountain aid stations. Download offline maps.</li>
+    </ul>
+  </div>
+
+  <h3>Pacer Exchange Points &amp; Rules</h3>
+  <p>Pacer availability at RRR depends entirely on which wave your runner is in. <strong>Always confirm with the current race manual.</strong></p>
+
+  <div class="callout danger">
+    <strong>Hares: No Pacers Allowed</strong>
+    If your runner is a Hare, they race without pacers. The only exception is the final section from the gondola building to the finish, where all runners may have unlimited pacers. Plan accordingly — Hares need to be more self-sufficient, and crew stops become even more critical.
+  </div>
+
+  <h4>Where Tortoise Pacers Can Join</h4>
+  <ul>
+    <li><strong>Dry Lake (mi ~43):</strong> Tortoise pacers can be picked up here. Crew drops off pacer and must leave (no parking).</li>
+    <li><strong>Spring Creek Trailhead (mi ~49):</strong> Tortoise pacer pickup point.</li>
+    <li><strong>Olympian Hall (mi ~51):</strong> Tortoise pacer exchange. One pacer at a time.</li>
+    <li><strong>Olympian Hall (mi ~63):</strong> Tortoise pacer exchange after the Emerald loop.</li>
+    <li><strong>Dry Lake return (mi ~70):</strong> Tortoise pacer exchange.</li>
+    <li><strong>Gondola building to finish:</strong> All runners (including Hares) may have unlimited pacers for this final section.</li>
+  </ul>
+
+  <h4>Common Tortoise Pacing Strategies</h4>
+  <ul>
+    <li><strong>One pacer, Dry Lake (mi ~43) to finish:</strong> The longest commitment — ~58 miles over 20+ hours. Only for very fit, experienced pacers.</li>
+    <li><strong>Two pacers, splitting the second half:</strong> Pacer A runs Spring Creek TH (mi ~49) to Olympian Hall (mi ~63). Pacer B takes Olympian Hall (mi ~63) to the finish. Gives each pacer a manageable shift.</li>
+    <li><strong>Pacer from Olympian Hall (mi ~63) to finish:</strong> Covers the hardest ~38 miles — the return climb to alpine, the high country at night, and the final Mt. Werner summit.</li>
+  </ul>
+
+  <h3>Night Logistics</h3>
+  <p>Both Tortoises and Hares will run through at least one full night. For crew, this means:</p>
+  <ul>
+    <li>You'll be driving mountain roads in the dark. Go slow. Watch for wildlife.</li>
+    <li>Nap in your car between crew points. Set multiple alarms.</li>
+    <li>Bring warm clothes for yourself — it gets cold standing at aid stations at 10,000 feet at 2 AM.</li>
+    <li>Bring a headlamp for yourself to navigate aid station areas.</li>
+    <li>Coffee and snacks. Lots of both. You can't support your runner if you're falling apart.</li>
+  </ul>
+</section>
+
+
+<!-- ==================== 9B. RACE RULES ==================== -->
+<section id="rules">
+  <h2>9b. Official Race Rules — Key Points</h2>
+  <p>These are the most important rules from the official RRR race rules page that affect crew and pacers. <strong>Always review the full rules at <a href="https://runrabbitrunsteamboat.com/rules/" target="_blank" rel="noopener">runrabbitrunsteamboat.com/rules</a> before race day.</strong></p>
+
+  <h3>Crew Restrictions by Wave</h3>
+  <ul>
+    <li><strong>Hare crew:</strong> May only provide aid at <strong>designated crew aid stations and the gondola top</strong>. No spectator-point support.</li>
+    <li><strong>Tortoise crew:</strong> May provide aid at any designated crew aid station or spectator access point, per race instructions.</li>
+    <li><strong>You are responsible for the behavior of your crew.</strong> Rule violations can result in your runner's disqualification.</li>
+  </ul>
+
+  <h3>Vehicle Restrictions (Critical)</h3>
+  <ul>
+    <li><strong>Fish Creek Falls Trailhead:</strong> NO crew parking or driving. Crew access only on foot or by bicycle (4 miles from Olympian Hall). Violation = disqualification.</li>
+    <li><strong>Buffalo Pass Road:</strong> NO vehicles above Dry Lake. Sheriff will ticket and tow. Violation = disqualification.</li>
+    <li><strong>Dry Lake:</strong> Crew allowed but NO parking. Drop off and leave. Carpool encouraged.</li>
+  </ul>
+
+  <h3>Course Rules</h3>
+  <ul>
+    <li><strong>No headphones</strong> between Spring Creek Trailhead and Olympian Hall (remove them for this section).</li>
+    <li><strong>No stashing</strong> food, drink, or supplies along the course — only at designated drop bag aid stations.</li>
+    <li>No vehicles, bicycles, animals, scooters, or skateboards on the course.</li>
+    <li>Runners must stay on the marked course — no shortcuts or bushwhacking.</li>
+  </ul>
+
+  <h3>Medical &amp; Safety</h3>
+  <ul>
+    <li><strong>IV or oxygen administration = race over.</strong> If your runner receives either, their race is done.</li>
+    <li>The course passes through <strong>bear and mountain lion country</strong>. Be aware of wildlife, especially at dawn, dusk, and during night sections. Make noise on the trail.</li>
+  </ul>
+
+  <h3>Conduct</h3>
+  <ul>
+    <li><strong>No littering. Ever.</strong> Littering is grounds for disqualification.</li>
+    <li>Rudeness to volunteers, staff, or other runners is grounds for disqualification.</li>
+    <li>Hares are considered <strong>individual competitors</strong> — physical assistance from other runners is prohibited.</li>
+    <li>All decisions of the Race Directors are final.</li>
+  </ul>
+
+  <div class="callout info">
+    <strong>Drug Testing</strong>
+    RRR enforces a zero-tolerance policy for performance-enhancing drugs per WADA/USADA standards. Race directors reserve the right to conduct pre- and post-competition testing. Refusal = disqualification and lifetime ban.
+  </div>
+</section>
+
+<!-- ==================== 10. WEATHER & ALTITUDE ==================== -->
+<section id="weather">
+  <h2>10. Weather &amp; Altitude — What to Expect</h2>
+  <p>The weather and altitude at RRR are not background details — they are central challenges that directly affect your runner and your crew logistics.</p>
+
+  <h3>Temperature Ranges (Mid-September)</h3>
+  <div class="table-wrap">
+    <table style="min-width:400px">
+      <thead><tr><th>Time</th><th>Town (~6,800 ft)</th><th>Alpine (~10,000+ ft)</th></tr></thead>
+      <tbody>
+        <tr><td>Morning (6–10 AM)</td><td>40–55°F</td><td>30–50°F, frost possible</td></tr>
+        <tr><td>Midday</td><td>55–70°F</td><td>45–60°F</td></tr>
+        <tr><td>Afternoon</td><td>60–70°F, storm risk</td><td>45–55°F, storm risk</td></tr>
+        <tr><td>Night</td><td>25–40°F</td><td>15–30°F, frost guaranteed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Storm Risk</h3>
+  <p>September is the tail end of Colorado's monsoon season. Afternoon thunderstorms are less frequent than mid-summer but still very much possible. The Wyoming Trail along the Continental Divide is <strong>fully exposed to lightning</strong>. Storms can bring rain, hail, high winds, and dramatic temperature drops. Snow above 10,000 ft is possible.</p>
+
+
+  <h3>Wildlife Awareness</h3>
+  <p>The course passes through <strong>bear and mountain lion country</strong> in the Routt National Forest. While encounters during the race are rare (the large number of runners provides safety), crew members at remote aid stations (especially at dawn/dusk) should be aware. Make noise, don't leave food unattended, and store food in your vehicle. If you encounter a bear, make yourself large, make noise, and back away slowly. If you encounter a mountain lion, do not run — face it, make yourself large, and back away.</p>
+
+  <h3>Altitude — Why It Matters So Much</h3>
+  <p>RRR is not a race that happens to be at altitude — <strong>altitude is the defining challenge</strong>. The average course elevation is ~8,800 ft, and runners spend roughly 50% of their race time above 9,500 ft.</p>
+
+  <h4>What altitude does to a runner:</h4>
+  <ul>
+    <li>At 10,000 ft, oxygen is reduced by ~30% compared to sea level</li>
+    <li>Heart rate is 10–20 bpm higher for the same effort</li>
+    <li>Nausea and loss of appetite are common (making fueling harder)</li>
+    <li>Cognitive function declines — decision-making slows, reaction time increases</li>
+    <li>Sleep deprivation + altitude compounds all of the above</li>
+  </ul>
+
+  <h4>What this means for crew:</h4>
+  <ul>
+    <li><strong>Food flexibility is essential.</strong> Your runner's carefully planned nutrition strategy may fall apart above 9,000 ft. Bring backup options: broth, ginger ale, simple crackers, bland foods.</li>
+    <li><strong>Watch for altitude sickness signs:</strong> persistent headache, nausea, confusion, staggering. These can escalate to dangerous conditions.</li>
+    <li><strong>Layer management:</strong> Temperature + altitude + time of day = constantly changing clothing needs. Have layers accessible, not buried in a bag.</li>
+  </ul>
+</section>
+
+<!-- ==================== 11. GEAR CHECKLISTS ==================== -->
+<section id="gear">
+  <h2>11. Gear &amp; Supply Checklists</h2>
+  <p>These checklists are printable — use the checkboxes to track your packing. Customize based on your runner's specific needs and preferences.</p>
+
+  <h3>Crew Supplies — What to Bring for Your Runner</h3>
+  <ul class="checklist">
+    <li>Runner's preferred food (bars, gels, real food, candy — whatever they've trained with)</li>
+    <li>Backup/nausea food (broth, ginger ale, Sprite, crackers, pretzels, soup)</li>
+    <li>Drink mix / electrolyte packets</li>
+    <li>Extra water bottles / soft flasks (pre-filled)</li>
+    <li>Fresh socks (at least 2 pairs)</li>
+    <li>Body Glide / anti-chafe lubricant</li>
+    <li>Blister kit (moleskin, Leukotape, alcohol wipes, needle)</li>
+    <li>Headlamp + fresh batteries (primary + backup lamp)</li>
+    <li>Warm layers: insulated jacket, fleece, long-sleeve base layer</li>
+    <li>Wind/rain shell jacket</li>
+    <li>Gloves (lightweight + warm pair)</li>
+    <li>Beanie / warm hat</li>
+    <li>Trekking poles (collapsible)</li>
+    <li>Sunscreen + lip balm with SPF</li>
+    <li>Any medications (ibuprofen, antacids, anti-nausea — per runner's plan)</li>
+    <li>Phone charger / portable battery</li>
+    <li>Tarp or small table to lay out supplies</li>
+    <li>Camp chair (for crew use, NOT for the runner to sit in)</li>
+    <li>Ziplock bags (trash, wet gear, organizing)</li>
+    <li>Paper towels / wet wipes</li>
+    <li>Permanent marker + tape (labeling)</li>
+  </ul>
+
+  <h3>Crew Personal Supplies — What You Need for Yourself</h3>
+  <ul class="checklist">
+    <li>Warm jacket (you'll be standing at 10,000 ft at 2 AM)</li>
+    <li>Headlamp</li>
+    <li>Comfortable shoes (you'll be on your feet a lot)</li>
+    <li>Snacks and meals for yourself</li>
+    <li>Coffee / caffeine</li>
+    <li>Water for yourself</li>
+    <li>Car charger for phone</li>
+    <li>Offline maps downloaded (cell service is unreliable)</li>
+    <li>Cash (for town food stops)</li>
+    <li>Blanket / sleeping bag for car naps</li>
+    <li>Pillow</li>
+    <li>Entertainment for long waits (book, phone, downloaded shows)</li>
+    <li>Race manual / this guide (printed or saved offline)</li>
+  </ul>
+
+  <h3>Pacer Kit — What You Need on the Trail</h3>
+  <ul class="checklist">
+    <li>Headlamp + spare batteries (you will be in the dark)</li>
+    <li>Backup light source (small flashlight or second headlamp)</li>
+    <li>Handheld water bottle or hydration pack</li>
+    <li>Your own food for the duration (bars, gels, snacks)</li>
+    <li>Warm insulating layer (puffy jacket or fleece)</li>
+    <li>Wind/rain shell</li>
+    <li>Gloves and beanie</li>
+    <li>Trekking poles (highly recommended for the alpine sections and final Mt. Werner climb)</li>
+    <li>Whistle (emergency signaling)</li>
+    <li>Phone (fully charged, in waterproof case)</li>
+    <li>Basic first aid (tape, blister supplies)</li>
+    <li>Knowledge of the route and cutoffs</li>
+    <li>Positive attitude (non-negotiable)</li>
+  </ul>
+</section>
+
+<!-- ==================== 12. TIMELINE ==================== -->
+<section id="timeline">
+  <h2>12. Sample Crew Timeline</h2>
+  <p>These are rough estimates based on mid-pack finishing times. Your runner's actual pace will vary. Use the live tracker to adjust in real-time. Times shown are for a <strong>Tortoise (9 AM Friday start)</strong> targeting a 32–34 hour finish.</p>
+
+  <div class="table-wrap">
+    <table style="min-width:560px">
+      <thead>
+        <tr><th>Time (approx.)</th><th>Location</th><th>Runner Mile</th><th>What You're Doing</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Fri 8:00 AM</td><td>Start area</td><td>Pre-race</td><td>Final gear check, photos, hugs. Make sure their pack is loaded correctly.</td></tr>
+        <tr><td>Fri 9:00 AM</td><td>Start area</td><td>0</td><td>Cheer them off! Then drive to Summit Lake via Buffalo Pass Road (allow 60–90 min).</td></tr>
+        <tr><td>Fri 1:00–3:00 PM</td><td>Summit Lake</td><td>~29</td><td>First crew stop. Refuel, check how altitude is treating them after the Fish Creek Falls out-and-back. Refuel, restock, 5–10 min max.</td></tr>
+        <tr><td>Fri 4:00–6:00 PM</td><td>Dry Lake</td><td>~43</td><td>Second crew stop. Drop off pacer if planned. Prepare night gear. Remember: no parking — drop and go.</td></tr>
+        <tr><td>Fri 7:00–10:00 PM</td><td>Olympian Hall</td><td>~51</td><td><strong>Major crew stop.</strong> Full reset: food, layers, headlamp, fresh socks. Pacer exchange possible. Cutoff: 2:30 AM.</td></tr>
+        <tr><td>Fri 10 PM–Sat 1 AM</td><td>Your car (rest!)</td><td>51–64</td><td>NAP. Eat. Recover. Your runner is on the Emerald Mountain loop — no crew access.</td></tr>
+        <tr><td>Sat 12:00–3:00 AM</td><td>Olympian Hall</td><td>~64</td><td>Second Olympian stop. Critical pre-climb reset. Warm layers essential. Positive energy. Cutoff: 7:45 AM.</td></tr>
+        <tr><td>Sat 4:00–7:00 AM</td><td>Dry Lake</td><td>~70</td><td>Your runner has been climbing for hours in the dark. Expect fatigue. Stay calm and efficient. Cutoff: 10:00 AM.</td></tr>
+        <tr><td>Sat 8:00 AM–12:00 PM</td><td>Summit Lake</td><td>~80</td><td>Deep in the race. Your runner may be in rough shape. Address needs, be encouraging, keep it brief. Cutoff: 3:00 PM.</td></tr>
+        <tr><td>Sat 1:00–4:00 PM</td><td>Drive to finish</td><td>—</td><td>Your runner heads to Long Lake (cutoff 5:30 PM) then Mt. Werner. Get to the finish line.</td></tr>
+        <tr><td>Sat 4:00–9:00 PM</td><td>Finish!</td><td>~101</td><td>CHEER. CRY. HUG. Get them a chair (NOW it's allowed), warm clothes, and food.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip">
+    <strong>Hare Adjustment</strong>
+    For a Hare (1 PM start), shift the entire timeline roughly 4 hours later. The critical difference: Hares hit the alpine sections later in the day and may face the Emerald Mountain loop in the very early morning hours.
+  </div>
+</section>
+
+<!-- ==================== 13. TIPS ==================== -->
+<section id="tips">
+  <h2>13. Tips, Common Mistakes &amp; Mental Models</h2>
+
+  <h3>Top 10 Mistakes First-Time Crew Members Make</h3>
+  <ol>
+    <li><strong>Not arriving early enough.</strong> If your runner beats you to the aid station, you've failed. Always be there first.</li>
+    <li><strong>Letting them sit too long.</strong> Every minute in the chair makes the next mile harder. Be efficient, not leisurely.</li>
+    <li><strong>Asking "how do you feel?"</strong> Ask "what do you need?" instead. Solution-oriented, not symptom-focused.</li>
+    <li><strong>Panicking when they look bad.</strong> At mile 70, everyone looks terrible. That's normal. Stay calm.</li>
+    <li><strong>Not having backup food.</strong> Their planned nutrition will likely need adjustments. Bring variety.</li>
+    <li><strong>Forgetting about yourself.</strong> A crashed crew member can't help anyone. Sleep, eat, and dress warmly.</li>
+    <li><strong>Burying gear in bags.</strong> Everything should be laid out and instantly accessible. Seconds matter.</li>
+    <li><strong>Driving too close to restricted areas.</strong> Know the vehicle restrictions and respect them absolutely.</li>
+    <li><strong>Not having offline maps.</strong> Cell service is unreliable in the mountains. Download everything beforehand.</li>
+    <li><strong>Not discussing the "quit" scenario.</strong> Talk before the race about when to push and when to support a DNF decision.</li>
+  </ol>
+
+  <h3>Mental Models for Crewing</h3>
+
+  <details>
+    <summary>Think Like a NASCAR Pit Crew</summary>
+    <div class="details-body">
+      <p>In NASCAR, pit stops are measured in seconds. Every crew member has one job, and everything is pre-positioned. You're not going that fast, but the mindset is the same: have everything ready, execute the plan, get them back on course. Practice your "pit stop" at home — time yourself laying out gear and food and see how fast you can do a complete resupply.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>The Emotional Rollercoaster Is Normal</summary>
+    <div class="details-body">
+      <p>A 100-mile race is an emotional journey for the runner <em>and</em> the crew. You will experience: excitement at the start, boredom during long waits, anxiety when they're late, heartbreak when they're suffering, and overwhelming emotion at the finish. All of this is normal. It's also one of the most rewarding experiences you'll ever have. The finish line of a 100-miler is one of the most emotionally powerful places in all of sport.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adapt the Plan, Don't Abandon It</summary>
+    <div class="details-body">
+      <p>No race goes exactly according to plan. The weather changes. The stomach rebels. The legs give out earlier than expected. Your job isn't to execute the plan perfectly — it's to adapt the plan to reality while keeping the goal alive. If the nutrition plan fails, switch to backup foods. If the pace drops, recalculate cutoffs. Flexibility within structure is the key.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>You Are More Important Than You Think</summary>
+    <div class="details-body">
+      <p>Research on ultramarathon completion rates consistently shows that runners with active, competent crew members finish at higher rates. Your logistics work, your emotional support, and your calm presence at 3 AM on a mountain road are genuinely making the difference between a finish and a DNF. When your runner crosses that finish line, it's your finish too.</p>
+    </div>
+  </details>
+
+  <h3>Useful Resources</h3>
+  <ul>
+    <li><strong>Official race website:</strong> <a href="https://runrabbitrunsteamboat.com" target="_blank" rel="noopener">runrabbitrunsteamboat.com</a> — always check for the current year's race manual</li>
+    <li><strong>Live tracking:</strong> Available through the race website during the event</li>
+    <li><strong>Weather:</strong> Check <a href="https://weather.gov" target="_blank" rel="noopener">weather.gov</a> for Steamboat Springs and Buffalo Pass forecasts</li>
+    <li><strong>Steamboat Springs info:</strong> Lodging, restaurants, and logistics at <a href="https://steamboatchamber.com" target="_blank" rel="noopener">steamboatchamber.com</a></li>
+  </ul>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <p>Run Rabbit Run 100 — Crew &amp; Pacer Guide</p>
+  <p>Course data reflects the 2025–2026 configuration. Mile markers derived from official GPX course data. Always verify with the current year's race manual.<br>
+  Created for first-time crew and pacers with care. Good luck out there — you've got this.</p>
+</footer>
+
+</div><!-- .container -->
+
+<!-- Minimal JS: smooth scroll for older browsers + print helper -->
+<script>
+  // Smooth scroll polyfill for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
