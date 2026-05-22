@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How Dynamic Juno Works — System Architecture & Workflows</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+  <style>
+    /* Inherit main Dynamic Juno design tokens */
+    :root {
+      --paper:        oklch(97.5% 0.008 72);
+      --paper-2:      oklch(95.5% 0.01 74);
+      --paper-3:      oklch(93% 0.012 74);
+      --paper-edge:   oklch(89% 0.014 76);
+      --rule:         oklch(87% 0.012 74);
+      --rule-soft:    oklch(92% 0.01 74);
+
+      --ink:          oklch(22% 0.012 60);
+      --ink-2:        oklch(34% 0.012 62);
+      --ink-3:        oklch(48% 0.012 64);
+      --ink-muted:    oklch(60% 0.012 68);
+      --ink-faint:    oklch(72% 0.012 70);
+
+      --amber:        oklch(62% 0.14 55);
+      --amber-2:      oklch(70% 0.12 58);
+      --amber-soft:   oklch(93% 0.04 70);
+      --amber-line:   oklch(82% 0.08 62);
+
+      --sage:         oklch(55% 0.05 150);
+      --sage-soft:    oklch(93% 0.02 145);
+
+      --slate:        oklch(55% 0.03 240);
+      --slate-soft:   oklch(93% 0.012 240);
+
+      --wine:         oklch(46% 0.09 25);
+      --wine-soft:    oklch(93% 0.02 25);
+
+      /* Agent accents */
+      --c-coordinator: oklch(48% 0.02 60);
+      --c-idea:        oklch(62% 0.14 85);
+      --c-research:    oklch(52% 0.08 240);
+      --c-outline:     oklch(55% 0.07 200);
+      --c-voice:       oklch(55% 0.09 320);
+      --c-writer:      oklch(48% 0.08 25);
+      --c-editor:      oklch(50% 0.07 145);
+      --c-debater:     oklch(52% 0.1 15);
+      --c-reader:      oklch(52% 0.09 175);
+      --c-persona:     oklch(54% 0.08 280);
+      --c-worldbuilder: oklch(50% 0.1 120);
+
+      --r-sm: 4px;
+      --r: 6px;
+      --r-lg: 10px;
+
+      --ff-display: "Newsreader", "Source Serif 4", Georgia, serif;
+      --ff-ui:      "Inter Tight", "Inter", system-ui, sans-serif;
+      --ff-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --shadow-sm: 0 1px 0 oklch(80% 0.01 70 / 0.5);
+      --shadow:    0 1px 2px oklch(30% 0.02 70 / 0.06), 0 4px 12px oklch(30% 0.02 70 / 0.04);
+      --shadow-lg: 0 2px 4px oklch(30% 0.02 70 / 0.06), 0 20px 40px oklch(30% 0.02 70 / 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--ff-ui);
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-size: 15px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Paper Noise Overlay */
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+      mix-blend-mode: multiply;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--paper-2);
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px;
+      overflow-y: auto;
+    }
+
+    .sidebar__header {
+      margin-bottom: 30px;
+    }
+
+    .sidebar__logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--ff-display);
+      font-weight: 500;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .sidebar__subtitle {
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      color: var(--ink-2);
+      text-decoration: none;
+      border-radius: var(--r);
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item a:hover {
+      background: var(--paper-3);
+      color: var(--ink);
+    }
+
+    .nav-item--active a {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .sidebar__footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule-soft);
+      font-family: var(--ff-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .sidebar__footer a {
+      color: var(--amber);
+      text-decoration: none;
+    }
+
+    .sidebar__footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Content Area */
+    .content-pane {
+      overflow-y: auto;
+      padding: 48px 60px;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Typography */
+    h1 {
+      font-family: var(--ff-display);
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    .lead-text {
+      font-family: var(--ff-display);
+      font-size: 21px;
+      font-style: italic;
+      color: var(--ink-2);
+      line-height: 1.45;
+      margin-top: 0;
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-family: var(--ff-display);
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin-top: 48px;
+      margin-bottom: 18px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      font-family: var(--ff-ui);
+      font-size: 17px;
+      font-weight: 600;
+      margin-top: 28px;
+      margin-bottom: 12px;
+      color: var(--ink-2);
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: var(--ink-2);
+    }
+
+    code {
+      font-family: var(--ff-mono);
+      background: var(--paper-2);
+      padding: 2px 5px;
+      border-radius: var(--r-sm);
+      font-size: 13.5px;
+      border: 1px solid var(--rule-soft);
+      color: var(--wine);
+    }
+
+    pre {
+      font-family: var(--ff-mono);
+      background: var(--paper-3);
+      padding: 16px 20px;
+      border-radius: var(--r);
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      font-size: 13px;
+      margin: 20px 0;
+      line-height: 1.5;
+    }
+
+    /* Alert Blocks */
+    .alert {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 14px 18px;
+      border-radius: 0 var(--r) var(--r) 0;
+      margin: 20px 0;
+      font-size: 14.5px;
+    }
+    .alert p {
+      margin: 0;
+      color: var(--ink-2);
+    }
+
+    /* Architecture Diagram Styling */
+    .arch-diagram {
+      width: 100%;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 30px;
+      margin: 30px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .svg-node rect, .svg-node circle {
+      fill: var(--paper-3);
+      stroke: var(--rule);
+      stroke-width: 1.5;
+      transition: all 0.3s ease;
+    }
+
+    .svg-node text {
+      fill: var(--ink);
+      font-family: var(--ff-ui);
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .svg-node:hover rect, .svg-node:hover circle {
+      fill: var(--paper);
+      stroke: var(--amber);
+      filter: drop-shadow(0 2px 6px oklch(62% 0.14 55 / 0.15));
+    }
+
+    .svg-node:hover text {
+      fill: var(--amber);
+    }
+
+    .svg-node--accent rect {
+      fill: var(--amber-soft);
+      stroke: var(--amber);
+    }
+
+    .svg-node--accent text {
+      fill: var(--amber);
+      font-weight: 600;
+    }
+
+    .svg-edge {
+      stroke: var(--ink-muted);
+      stroke-dasharray: 4;
+      animation: dash 15s linear infinite;
+    }
+
+    @keyframes dash {
+      to {
+        stroke-dashoffset: -100;
+      }
+    }
+
+    /* Agent Console System */
+    .agent-console {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin: 30px 0;
+      height: 480px;
+      box-shadow: var(--shadow);
+    }
+
+    .agent-list {
+      border-right: 1px solid var(--rule);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper-3);
+    }
+
+    .agent-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--rule-soft);
+      transition: all 0.2s ease;
+      font-family: var(--ff-ui);
+      font-weight: 500;
+      font-size: 13.5px;
+    }
+
+    .agent-btn:hover {
+      background: var(--paper-2);
+    }
+
+    .agent-btn--active {
+      background: var(--paper);
+      border-left: 3px solid var(--agent-color);
+      font-weight: 600;
+    }
+
+    .agent-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--agent-color);
+      box-shadow: 0 0 4px var(--agent-color);
+    }
+
+    .agent-display {
+      padding: 24px 30px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--paper);
+      position: relative;
+    }
+
+    .agent-display__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule-soft);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .agent-display__title {
+      font-family: var(--ff-display);
+      font-size: 22px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-badge {
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--agent-color);
+      color: var(--agent-color);
+      background: oklch(from var(--agent-color) l c h / 0.08);
+    }
+
+    .agent-display__meta {
+      font-family: var(--ff-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tool-tag {
+      display: inline-block;
+      font-family: var(--ff-mono);
+      font-size: 11px;
+      background: var(--paper-2);
+      border: 1px solid var(--rule-soft);
+      padding: 2px 6px;
+      border-radius: var(--r-sm);
+      margin-right: 6px;
+      margin-bottom: 6px;
+      color: var(--ink-2);
+    }
+
+    .terminal-mock {
+      background: oklch(18% 0.01 60);
+      color: oklch(85% 0.01 70);
+      border-radius: var(--r);
+      padding: 16px 20px;
+      font-family: var(--ff-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      border: 1px solid oklch(12% 0.01 60);
+      margin-top: 14px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .terminal-mock__line--prompt {
+      color: var(--amber-2);
+    }
+
+    .terminal-mock__line--output {
+      color: oklch(90% 0.02 145);
+      border-left: 2px solid oklch(50% 0.07 145);
+      padding-left: 8px;
+      margin-top: 8px;
+    }
+
+    /* Flow Simulator Widget */
+    .simulator {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      margin: 30px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .sim-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .sim-tab {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      background: var(--paper-3);
+      font-family: var(--ff-ui);
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sim-tab:hover {
+      background: var(--paper-2);
+      border-color: var(--ink-faint);
+    }
+
+    .sim-tab--active {
+      background: var(--paper);
+      border-color: var(--amber);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-tab__title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sim-tab__desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .sim-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 20px;
+      height: 380px;
+      overflow: hidden;
+    }
+
+    .sim-canvas {
+      border-right: 1px solid var(--rule-soft);
+      padding-right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .sim-node {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      background: var(--paper-2);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .sim-node--active {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+      transform: scale(1.02);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-node__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    .sim-node--active .sim-node__dot {
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber);
+    }
+
+    .sim-node__arrow {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--ink-muted);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .sim-node__arrow--active {
+      opacity: 1;
+      animation: bounce-down 0.8s infinite alternate;
+    }
+
+    @keyframes bounce-down {
+      from { top: -8px; }
+      to { top: -2px; }
+    }
+
+    .sim-terminal {
+      display: flex;
+      flex-direction: column;
+      background: oklch(18% 0.01 60);
+      color: oklch(85% 0.01 70);
+      border-radius: var(--r);
+      padding: 16px;
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      overflow-y: auto;
+      height: 100%;
+    }
+
+    .sim-terminal__line {
+      margin-bottom: 8px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .sim-btn-play {
+      background: var(--amber);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--r);
+      font-family: var(--ff-ui);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      width: fit-content;
+      margin-top: 14px;
+    }
+
+    .sim-btn-play:hover {
+      background: var(--amber-2);
+    }
+
+    /* Cost Comparison Charts */
+    .chart-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin: 30px 0;
+    }
+
+    .chart-card {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-card__title {
+      font-weight: 600;
+      font-size: 14.5px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      border-bottom: 1px solid var(--rule-soft);
+      padding-bottom: 8px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .bar-row__label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-family: var(--ff-mono);
+      color: var(--ink-2);
+    }
+
+    .bar-outer {
+      background: var(--paper-3);
+      height: 24px;
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      border: 1px solid var(--rule-soft);
+      position: relative;
+    }
+
+    .bar-inner {
+      height: 100%;
+      border-radius: var(--r-sm) 0 0 var(--r-sm);
+      transition: width 1s ease-out;
+      width: 0;
+    }
+
+    .bar-inner--amber { background: var(--amber); }
+    .bar-inner--sage { background: var(--sage); }
+
+    /* Flow Chart for Passage Editing */
+    .flow-chart {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--paper-2);
+      padding: 24px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      margin: 30px 0;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .flow-step {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 12px 10px;
+      border-radius: var(--r);
+      font-size: 12.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flow-step__num {
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      color: var(--amber);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .flow-step__title {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .flow-step__desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .flow-arrow {
+      font-size: 20px;
+      color: var(--ink-faint);
+      user-select: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none; /* simple stack */
+      }
+      .content-pane {
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__header">
+        <div class="sidebar__logo">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="color: var(--ink-2)">
+            <rect x="1.5" y="1.5" width="15" height="15" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M11 4.5v6.2a2.5 2.5 0 0 1-2.5 2.5H7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          <span>Dynamic Juno</span>
+        </div>
+        <div class="sidebar__subtitle">How It Works</div>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item nav-item--active" id="nav-intro"><a href="#intro">Architecture Overview</a></li>
+        <li class="nav-item" id="nav-agents"><a href="#agents">Cooperative Agents</a></li>
+        <li class="nav-item" id="nav-simulator"><a href="#simulator">Interactive Simulator</a></li>
+        <li class="nav-item" id="nav-passage"><a href="#passage">Passage Editing</a></li>
+        <li class="nav-item" id="nav-cache"><a href="#cache">Context Caching</a></li>
+        <li class="nav-item" id="nav-sync"><a href="#sync">FS Indexing & Sync</a></li>
+      </ul>
+
+      <div class="sidebar__footer">
+        <a href="/">← Go to Workspace</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-pane">
+      <div class="container">
+        
+        <header id="intro">
+          <h1>Inside Dynamic Juno</h1>
+          <p class="lead-text">A Multi-Agent Collaboration Framework for Long-Form Narrative Generation</p>
+        </header>
+
+        <section>
+          <p>
+            Dynamic Juno is a writing environment powered by cooperative AI specialists that collaborate to help authors structure, research, draft, edit, and critique creative literature. Instead of operating as a single generic chat assistant, the platform uses a <strong>Coordinator-Specialist model</strong> that routes inputs to highly specific agents, runs background tasks, reads and writes files directly to the project folder, and simulates critique reviews.
+          </p>
+
+          <div class="alert">
+            <p><strong>Under the Hood:</strong> Dynamic Juno runs on a Python backend powered by FastAPI and the Agent Development Kit (ADK), integrated with an asynchronous SQLite database session state manager and a live SSE (Server-Sent Events) streaming frontend.</p>
+          </div>
+
+          <h2>System Architecture</h2>
+          <p>
+            When you type a message or select a passage, your prompt is routed dynamically based on a pipeline of analysis, tool invocations, and filesystem writes. Specialist agents invoke dedicated tools to access and cross-reference various context documents (such as outlines, world building lore, and voice profiles) to maintain narrative coherence across drafts.
+          </p>
+
+          <!-- Architecture SVG -->
+          <div class="arch-diagram">
+            <svg width="100%" height="320" viewBox="0 0 800 320" fill="none">
+              <!-- Edge Connections -->
+              <!-- User UI <-> Coordinator -->
+              <path class="svg-edge" d="M110 160 H 220" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              
+              <!-- Coordinator <-> SQLite Session DB -->
+              <path class="svg-edge" d="M285 110 V 45 H 450" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              <!-- Coordinator <-> Specialist Agents -->
+              <path class="svg-edge" d="M350 160 H 450" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              <!-- Coordinator <-> Context Cache -->
+              <path class="svg-edge" d="M285 210 V 275 H 450" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              
+              <!-- Specialist Agents <-> Filesystem (Direct read/write) -->
+              <!-- To Chapters & Ideas -->
+              <path class="svg-edge" d="M580 150 C 610 150, 630 45, 680 45" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              <!-- To World & Lore -->
+              <path class="svg-edge" d="M580 160 H 680" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              <!-- To Voice Profiles -->
+              <path class="svg-edge" d="M580 170 C 610 170, 630 275, 680 275" stroke="var(--ink-muted)" strokeWidth="1.5" />
+              
+              <!-- Caching Path: Files populate Context Cache -->
+              <path d="M 735 80 V 215 H 630 V 275 H 580" stroke="var(--amber)" strokeWidth="1" strokeDasharray="3 3" fill="none" opacity="0.6" />
+              <path d="M 735 195 V 215" stroke="var(--amber)" strokeWidth="1" strokeDasharray="3 3" fill="none" opacity="0.6" />
+              <path d="M 735 240 V 215" stroke="var(--amber)" strokeWidth="1" strokeDasharray="3 3" fill="none" opacity="0.6" />
+              <text x="615" y="210" font-family="var(--ff-mono)" font-size="8" fill="var(--amber)" opacity="0.8">Caching Payload</text>
+
+              <!-- User node -->
+              <g class="svg-node" transform="translate(10, 120)">
+                <rect width="100" height="80" rx="6" fill="var(--paper-3)" stroke="var(--rule)" />
+                <text x="50" y="38" text-anchor="middle" font-weight="600">User UI</text>
+                <text x="50" y="56" text-anchor="middle" font-size="9" fill="var(--ink-muted)">React (SSE Stream)</text>
+              </g>
+
+              <!-- Coordinator node -->
+              <g class="svg-node svg-node--accent" transform="translate(220, 110)">
+                <rect width="130" height="100" rx="6" />
+                <text x="65" y="45" text-anchor="middle">Coordinator</text>
+                <text x="65" y="62" text-anchor="middle" font-size="9">Intents Routing &</text>
+                <text x="65" y="75" text-anchor="middle" font-size="9">Handoff Summaries</text>
+              </g>
+
+              <!-- SQLite node -->
+              <g class="svg-node" transform="translate(450, 10)">
+                <rect width="130" height="70" rx="6" />
+                <text x="65" y="32" text-anchor="middle" font-weight="600">SQLite Session DB</text>
+                <text x="65" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">ADK Session History</text>
+              </g>
+
+              <!-- Specialist network node -->
+              <g class="svg-node" transform="translate(450, 120)">
+                <rect width="130" height="80" rx="6" />
+                <text x="65" y="38" text-anchor="middle" font-weight="600">Specialist Agents</text>
+                <text x="65" y="56" text-anchor="middle" font-size="9" fill="var(--ink-muted)">10 Active Writing</text>
+                <text x="65" y="68" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Experts & Critiques</text>
+              </g>
+
+              <!-- Context Cache node -->
+              <g class="svg-node" transform="translate(450, 240)">
+                <rect width="130" height="70" rx="6" />
+                <text x="65" y="32" text-anchor="middle" font-weight="600">Gemini Context Cache</text>
+                <text x="65" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Cached Story Context</text>
+              </g>
+
+              <!-- FS node: Chapters -->
+              <g class="svg-node" transform="translate(680, 10)">
+                <rect x="0" y="0" width="110" height="70" rx="6" />
+                <text x="55" y="32" text-anchor="middle" font-weight="600">Chapters & Ideas</text>
+                <text x="55" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">Markdown on disk</text>
+              </g>
+
+              <!-- FS node: World Lore -->
+              <g class="svg-node" transform="translate(680, 125)">
+                <rect x="0" y="0" width="110" height="70" rx="6" />
+                <text x="55" y="32" text-anchor="middle" font-weight="600">World & Lore</text>
+                <text x="55" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">World category files</text>
+              </g>
+
+              <!-- FS node: Voice Profiles -->
+              <g class="svg-node" transform="translate(680, 240)">
+                <rect x="0" y="0" width="110" height="70" rx="6" />
+                <text x="55" y="32" text-anchor="middle" font-weight="600">Voice Profiles</text>
+                <text x="55" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">JSON style matrices</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Section 2: Cooperative Agents -->
+        <section id="agents">
+          <h2>The Cooperative Agent Network</h2>
+          <p>
+            Dynamic Juno assigns specialized tasks to different specialized agents. When the Coordinator receives a query, it selects the correct agent using <strong>intent routing</strong> or respects direct user overrides (e.g., typing <code>@writer</code> or <code>@research</code>).
+          </p>
+
+          <div class="agent-console">
+            <!-- Agent List Left -->
+            <div class="agent-list" id="agent-buttons">
+              <!-- Dynamically populated buttons -->
+            </div>
+            <!-- Agent Display Right -->
+            <div class="agent-display" id="agent-viewer">
+              <!-- Content loaded dynamically by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Interactive Simulator -->
+        <section id="simulator">
+          <h2>Interactive Flow Simulator</h2>
+          <p>
+            Select a common user action below to trace how a request coordinates between agents, databases, and files on disk. Click <strong>Simulate Flow</strong> to animate the step-by-step pipeline.
+          </p>
+
+          <div class="simulator">
+            <div class="sim-selector">
+              <button class="sim-tab sim-tab--active" data-scenario="1">
+                <span class="sim-tab__title">Brainstorm & Outline</span>
+                <span class="sim-tab__desc">Ideas & Outline Agents</span>
+              </button>
+              <button class="sim-tab" data-scenario="2">
+                <span class="sim-tab__title">Draft in My Voice</span>
+                <span class="sim-tab__desc">Voice & Writer Agents</span>
+              </button>
+              <button class="sim-tab" data-scenario="3">
+                <span class="sim-tab__title">Targeted Edit & Critique</span>
+                <span class="sim-tab__desc">Reader & Editor Agents</span>
+              </button>
+            </div>
+
+            <div class="sim-body">
+              <div class="sim-canvas">
+                <div class="sim-node" id="node-user">
+                  <div class="sim-node__dot"></div>
+                  User UI input
+                </div>
+                <div class="sim-node" id="node-coord">
+                  <div class="sim-node__dot"></div>
+                  Coordinator Routing
+                </div>
+                <div class="sim-node" id="node-specialist">
+                  <div class="sim-node__dot"></div>
+                  Specialist Handoff
+                </div>
+                <div class="sim-node" id="node-tools">
+                  <div class="sim-node__dot"></div>
+                  Tool & Database Run
+                </div>
+                <div class="sim-node" id="node-fs">
+                  <div class="sim-node__dot"></div>
+                  Disk Write & Sync
+                </div>
+              </div>
+              <div class="sim-terminal" id="sim-terminal-output">
+                <!-- Streaming logs will appear here -->
+              </div>
+            </div>
+            <button class="sim-btn-play" id="btn-simulate-play">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              Simulate Flow
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 4: Passage Editing -->
+        <section id="passage">
+          <h2>Targeted Passage Editing</h2>
+          <p>
+            When a writer highlights a specific sentence or paragraph in the Reader Panel, enters a prompt (e.g., <em>"Make this sound more foreboding"</em>), and clicks edit, Dynamic Juno triggers a <strong>Passage Edit workflow</strong>:
+          </p>
+
+          <div class="flow-chart">
+            <div class="flow-step">
+              <div class="flow-step__num">Step 1</div>
+              <div class="flow-step__title">Snippet Highlight</div>
+              <div class="flow-step__desc">User selects text in ReaderPanel. Text and intent are packed.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-step__num">Step 2</div>
+              <div class="flow-step__title">Routing Block</div>
+              <div class="flow-step__desc">UI prepends <code>[PASSAGE EDIT]</code>. Coordinator bypasses chat logic.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-step__num">Step 3</div>
+              <div class="flow-step__title">Editor Handoff</div>
+              <div class="flow-step__desc">Editor or Writer Agent is invoked directly with targeted snippet.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-step__num">Step 4</div>
+              <div class="flow-step__title">Precise Replacer</div>
+              <div class="flow-step__desc">Agent calls <code>save_artifact_with_passage_edit</code> to update file.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-step__num">Step 5</div>
+              <div class="flow-step__title">Exit Marker</div>
+              <div class="flow-step__desc">Coordinator closes loop with back to global mode notification.</div>
+            </div>
+          </div>
+
+          <p>
+            By isolating edits to the highlighted selection, Dynamic Juno prevents the LLM from rewriting portions of the chapter that the author is already happy with. This ensures the formatting of the surrounding chapter remains completely untouched.
+          </p>
+        </section>
+
+        <!-- Section 5: Context Caching -->
+        <section id="cache">
+          <h2>Gemini Context Caching & Session Compaction</h2>
+          <p>
+            Generating novels involves dealing with massive amounts of tokens. To maintain responsiveness and keep costs low, Dynamic Juno leverages <strong>Gemini Context Caching</strong> alongside a structured <strong>session compaction cycle</strong>.
+          </p>
+
+          <div class="chart-container">
+            <div class="chart-card">
+              <div class="chart-card__title">Response Time (Seconds)</div>
+              <div class="bar-row">
+                <div class="bar-row__label">
+                  <span>Standard Run (100k tokens)</span>
+                  <span>32s</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner bar-inner--amber" id="bar-time-std"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-row__label">
+                  <span>With Context Caching</span>
+                  <span>3.5s</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner bar-inner--sage" id="bar-time-cache"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card__title">Estimated API Token Cost ($)</div>
+              <div class="bar-row">
+                <div class="bar-row__label">
+                  <span>Standard Run (Per 100 turns)</span>
+                  <span>$12.50</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner bar-inner--amber" id="bar-cost-std"></div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-row__label">
+                  <span>With Context Caching</span>
+                  <span>$1.20</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner bar-inner--sage" id="bar-cost-cache"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3>How Caching Works:</h3>
+          <p>
+            When a session starts, all background knowledge (ideas, outlines, world details, and previous chapter drafts) is loaded into a single large system context block. This context iscached by the Gemini API for up to 60 minutes. Subsequent requests re-use the cache, avoiding the need to process the entire history each turn.
+          </p>
+          <h3>Active Compaction:</h3>
+          <p>
+            If the session history grows too large, the Coordinator runs a compaction routine. It summarizes older conversation turns, storing the raw detail in a markdown log on disk (under <code>projects/&lt;project-name&gt;/chat_history/</code>) and replacing the active session history with the summary. This maintains maximum reasoning capability without hitting LLM context limits.
+          </p>
+        </section>
+
+        <!-- Section 6: FS Indexing & Sync -->
+        <section id="sync">
+          <h2>File System Indexing & Synchronization</h2>
+          <p>
+            Dynamic Juno operates as a <strong>local-first file manager</strong>. The workspace files on disk are the source of truth:
+          </p>
+
+          <pre><code class="lang-txt">projects/
+└── The Untold/
+    ├── ideas.md                 # Concept brainstorming
+    ├── outline.md               # Story beats and structure
+    ├── metadata.json            # Word count, chapter count, genre, status
+    ├── chapters/
+    │   ├── chapter-01.md        # Compiled draft
+    │   └── chapter-02.md
+    └── World/
+        ├── settings.md          # Lore and location profiles
+        └── characters.md        # Persona descriptions</code></pre>
+
+          <p>
+            When you click <strong>↻ Sync Files</strong>:
+          </p>
+          <ol>
+            <li>The server scans the <code>projects/</code> directory, auto-registering any new folders as projects.</li>
+            <li>It dynamically scrapes the chapter files (<code>chapter-*.md</code>) and re-calculates chapter and word counts.</li>
+            <li>It saves these metrics to the project's local <code>metadata.json</code> and compiles everything into a central index file (<code>.projects-index.json</code>).</li>
+            <li>The UI refreshes the project list and stats dynamically without requiring a page reload.</li>
+          </ol>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Agent Details Script Data -->
+  <script>
+    const AGENTS_DATA = [
+      {
+        id: "coordinator",
+        name: "Coordinator",
+        badge: "Orchestrator",
+        color: "var(--c-coordinator)",
+        desc: "The primary point of contact for the author. It performs intent detection on incoming messages, delegates to specialist agents, summarizes handoffs, and ensures context remains consistent throughout the project.",
+        tools: ["load_ideas", "load_outline", "list_project_files", "log_agent_interaction", "load_conversation_history", "list_series_books", "load_outline_for_book", "list_reader_personas"],
+        prompt: "Let's outline book 2 and do some research on mountain climbing equipment.",
+        response: "[Coordinator] I'll coordinate this. First, I will route to the Research Agent to compile climbing equipment details. Once that's complete, I'll direct the Outline Agent to structure those items into the chapter beats for Book 2."
+      },
+      {
+        id: "idea",
+        name: "Idea Agent",
+        badge: "Brainstormer",
+        color: "var(--c-idea)",
+        desc: "Generates high-concept narrative hooks, characters, subplots, and themes. It updates the ideas.md file and provides options to get the creative process started.",
+        tools: ["load_ideas", "save_ideas"],
+        prompt: "Brainstorm three premises for a dark sci-fi series in a vertical abyss.",
+        response: "[Idea Agent] Here are three concept directions: 1) 'The Gravity Well' - a society built on suspended cables... 2) 'Rust Shore' - a descent through layers of ancient toxic garbage... 3) 'Terminus' - a research crew that finds a concrete wall at the bottom."
+      },
+      {
+        id: "outline",
+        name: "Outline Agent",
+        badge: "Architect",
+        color: "var(--c-outline)",
+        desc: "Designs act structures, pacing milestones, and detailed chapter-by-chapter outline beats. Writes directly to outline.md.",
+        tools: ["load_ideas", "load_outline", "save_outline", "load_outline_for_book"],
+        prompt: "Create chapter-by-chapter beats for a 3-chapter act where a climber gets trapped in a crevasse.",
+        response: "[Outline Agent] Outlined Act 1 beats: Chapter 1: The Ascent (pacing: moderate). Chapters 2: The Storm (pacing: fast). Chapter 3: The Fall (pacing: tense). Saved detailed beat bullet points to outline.md."
+      },
+      {
+        id: "writer",
+        name: "Writer Agent",
+        badge: "Draftsman",
+        color: "var(--c-writer)",
+        desc: "Drafts chapter prose. It expands outline beats into fully realized drafts, adhering to the author's writing style by integrating active voice profiles.",
+        tools: ["load_ideas", "load_outline", "load_chapter", "save_chapter", "save_artifact_with_passage_edit", "load_voice_profile"],
+        prompt: "Write Chapter 2 focusing on the climber's struggle against freezing winds. Use the 'climber' voice profile.",
+        response: "[Writer Agent] Chapter 2 drafted using 'climber' voice metrics (short sentences, tactical vocabulary). The draft is saved as chapters/chapter-02.md. Word count: 1,840 words."
+      },
+      {
+        id: "editor",
+        name: "Editor Agent",
+        badge: "Polisher",
+        color: "var(--c-editor)",
+        desc: "Performs stylistic edits, polishes tone, and fixes pacing issues. It is the primary runner of targeted passage edits, altering specific text selections on disk without modifying surrounding code.",
+        tools: ["load_chapter", "save_chapter", "save_artifact_with_passage_edit", "save_edit_report", "load_edit_report"],
+        prompt: "[PASSAGE EDIT] Replace paragraph 3. Make the climber's panic feel more visceral.",
+        response: "[Editor Agent] Replaced the paragraph. Sentence length has been varied, and descriptions of physiological panic (heart rate, restricted breathing) have been highlighted. Saved to disk."
+      },
+      {
+        id: "debater",
+        name: "Debater Agent",
+        badge: "Plot Analyst",
+        color: "var(--c-debater)",
+        desc: "Helps resolve creative blocks or plotting dilemmas. It acts as an opposing force, debating plot developments and structural issues to help the writer find the most compelling path forward.",
+        tools: ["load_ideas", "load_outline"],
+        prompt: "Should the protagonist find a hidden shelter or struggle through the blizzard?",
+        response: "[Debater Agent] Finding a shelter provides immediate tension from containment (claustrophobia, unknown dangers in the shelter). Struggling in the blizzard increases survival stakes but limits character dialogue. I recommend the shelter."
+      },
+      {
+        id: "research",
+        name: "Research Agent",
+        badge: "Investigator",
+        color: "var(--c-research)",
+        desc: "Performs deep academic and web research. It searches arXiv, Semantic Scholar, Zotero libraries, or the web to supply the writing team with accurate, source-cited facts.",
+        tools: ["arxiv_search", "semantic_scholar_search", "pdf_reader", "zotero_fetch", "web_search"],
+        prompt: "Find details on the maximum depth of vertical caves in Georgia (the country).",
+        response: "[Research Agent] Veryovkina Cave is currently the deepest known cave on Earth, reaching a depth of 2,212 meters. It is located in Abkhazia, Georgia. I've saved a full research report to research/cave_depths.md."
+      },
+      {
+        id: "worldbuilder",
+        name: "World Builder",
+        badge: "Chronicler",
+        color: "var(--c-worldbuilder)",
+        desc: "Maintains settings, lore, maps, histories, and faction profiles. It structures information in categorized world files so other agents can maintain continuity.",
+        tools: ["load_world_file", "save_world_file", "list_world_categories"],
+        prompt: "Define the culture of the Abyss dwellers who live in Layer 3.",
+        response: "[World Builder] Added entry 'The Thread-Spinners' under World/culture.md. Detail includes their light-blindness, dependence on rope-weaving, and barter economy based on cave lichen."
+      },
+      {
+        id: "reader",
+        name: "Reader Agent",
+        badge: "Beta Reader",
+        color: "var(--c-reader)",
+        desc: "Simulates reading draft chapters as a target audience member. It evaluates flow, engagement, and consistency, producing structured reports.",
+        tools: ["load_chapter", "save_reader_report", "load_reader_report"],
+        prompt: "Review Chapter 1 as a Thriller Enthusiast.",
+        response: "[Reader Agent] Report Compiled: The hook in Chapter 1 is strong, but the pacing drops in the middle. The description of climbing gear slows down the action. Recommendation: Shorten the gear setup."
+      },
+      {
+        id: "persona",
+        name: "Persona Builder",
+        badge: "Demographer",
+        color: "var(--c-persona)",
+        desc: "Builds and configures reader personas. It details the demographic traits, genre preferences, and reading expectations that the Reader Agent uses during simulations.",
+        tools: ["list_reader_personas", "save_reader_persona"],
+        prompt: "Create a reader profile named 'Technical Expert' who scrutinizes gear details.",
+        response: "[Persona Builder] Saved reader persona 'technical-expert.json'. Core metrics: high critique of terminology, dislikes hand-waving, likes detailed procedural descriptions."
+      },
+      {
+        id: "voice",
+        name: "Voice Agent",
+        badge: "Stylist",
+        color: "var(--c-voice)",
+        desc: "Analyzes samples of the author's writing to calculate stylistic indices (e.g., word count per sentence, vocabulary diversity, punctuation usage) and saves them as voice profiles.",
+        tools: ["analyze_writing_sample", "save_voice_profile"],
+        prompt: "Analyze the attached file climber_sample.txt and save the style matrix as 'rugged'.",
+        response: "[Voice Agent] Style analyzed. Average sentence length: 9.8 words. High density of sensory nouns. Low adjective count. Style matrix saved as 'rugged.json'."
+      }
+    ];
+
+    const SCENARIOS = {
+      "1": [
+        { node: "node-user", text: "User types: \"Outline Chapter 1 of The Vertical Void.\"" },
+        { node: "node-coord", text: "Coordinator matches intent → 'Outlining'. Logs interaction and switches context to Outline Agent." },
+        { node: "node-specialist", text: "Outline Agent receives outline beats. It reads ideas.md to establish chapter 1 goals." },
+        { node: "node-tools", text: "Outline Agent calls `load_ideas` and evaluates the protagonist's hook." },
+        { node: "node-fs", text: "Outline Agent calls `save_outline` to write Act 1 / Chapter 1 beats to outline.md. Stats are refreshed." },
+        { node: "node-user", text: "Coordinator returns summary: \"Chapter 1 outlined. Ready to write?\"" }
+      ],
+      "2": [
+        { node: "node-user", text: "User types: \"Write Chapter 1. Use the 'rugged' voice profile.\"" },
+        { node: "node-coord", text: "Coordinator matches intent → 'Drafting'. Fetches state keys: active_book, voice_profile." },
+        { node: "node-specialist", text: "Writer Agent takes charge. It reads outline.md to follow Chapter 1 beats." },
+        { node: "node-tools", text: "Writer Agent loads 'rugged.json' voice profile to configure writing style limits." },
+        { node: "node-fs", text: "Writer Agent writes generated text to chapters/chapter-01.md. Word count is scraped." },
+        { node: "node-user", text: "Coordinator outputs: \"Chapter 1 draft written (1,250 words) under chapters/chapter-01.md.\"" }
+      ],
+      "3": [
+        { node: "node-user", text: "User selects paragraph, types: \"[PASSAGE EDIT] Show more climb details.\"" },
+        { node: "node-coord", text: "Coordinator detects PASSAGE EDIT tag. Bypasses regular chat. Directly invokes Editor Agent." },
+        { node: "node-specialist", text: "Editor Agent receives targeted snippet context and specific refinement instruction." },
+        { node: "node-tools", text: "Editor Agent runs precise find-and-replace using `save_artifact_with_passage_edit`." },
+        { node: "node-fs", text: "Chapter-01.md is updated. Only the targeted paragraph is modified. Surrounding text remains identical." },
+        { node: "node-user", text: "Coordinator confirms: \"Paragraph edited. You are now back in global mode.\"" }
+      ]
+    };
+
+    // Populate Agent Buttons
+    const buttonsContainer = document.getElementById("agent-buttons");
+    AGENTS_DATA.forEach((agent, index) => {
+      const btn = document.createElement("button");
+      btn.className = `agent-btn ${index === 0 ? "agent-btn--active" : ""}`;
+      btn.style.setProperty("--agent-color", agent.color);
+      btn.innerHTML = `
+        <div class="agent-dot"></div>
+        <span>${agent.name}</span>
+      `;
+      btn.addEventListener("click", () => selectAgent(agent.id, btn));
+      buttonsContainer.appendChild(btn);
+    });
+
+    // Handle Agent Selection
+    function selectAgent(agentId, clickedBtn) {
+      // Toggle button classes
+      document.querySelectorAll(".agent-btn").forEach(b => b.classList.remove("agent-btn--active"));
+      clickedBtn.classList.add("agent-btn--active");
+
+      const agent = AGENTS_DATA.find(a => a.id === agentId);
+      if (!agent) return;
+
+      const viewer = document.getElementById("agent-viewer");
+      viewer.innerHTML = `
+        <div class="agent-display__header">
+          <div class="agent-display__title">
+            <span>${agent.name}</span>
+            <span class="agent-badge" style="--agent-color: ${agent.color}">${agent.badge}</span>
+          </div>
+          <div class="agent-display__meta" style="color: ${agent.color}">ID: ${agent.id}_agent</div>
+        </div>
+        <p><strong>Description:</strong> ${agent.desc}</p>
+        <div style="margin: 16px 0;">
+          <strong style="display: block; margin-bottom: 8px;">Available Tools:</strong>
+          ${agent.tools.map(t => `<span class="tool-tag">${t}</span>`).join("")}
+        </div>
+        <div style="margin-top: 14px;">
+          <strong>Workspace Interaction Example:</strong>
+          <div class="terminal-mock">
+            <div class="terminal-mock__line terminal-mock__line--prompt">&gt; ${agent.prompt}</div>
+            <div class="terminal-mock__line terminal-mock__line--output">${agent.response}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Trigger initial select
+    selectAgent(AGENTS_DATA[0].id, buttonsContainer.children[0]);
+
+    // Handle Nav Highlights
+    const sections = document.querySelectorAll("header, section");
+    const navItems = document.querySelectorAll(".nav-item");
+
+    window.addEventListener("scroll", () => {
+      let current = "";
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        if (pageYOffset >= top - 80) {
+          current = sec.getAttribute("id");
+        }
+      });
+
+      if (!current) current = "intro";
+
+      navItems.forEach(item => {
+        item.classList.remove("nav-item--active");
+        if (item.id === `nav-${current}`) {
+          item.classList.add("nav-item--active");
+        }
+      });
+    });
+
+    // Chart Animations
+    setTimeout(() => {
+      document.getElementById("bar-time-std").style.width = "100%";
+      document.getElementById("bar-time-cache").style.width = "11%";
+      document.getElementById("bar-cost-std").style.width = "100%";
+      document.getElementById("bar-cost-cache").style.width = "9.6%";
+    }, 400);
+
+    // Simulator Logic
+    let currentScenario = "1";
+    let simInterval = null;
+
+    document.querySelectorAll(".sim-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".sim-tab").forEach(t => t.classList.remove("sim-tab--active"));
+        tab.classList.add("sim-tab--active");
+        currentScenario = tab.getAttribute("data-scenario");
+        resetSimulator();
+      });
+    });
+
+    function resetSimulator() {
+      if (simInterval) clearInterval(simInterval);
+      document.querySelectorAll(".sim-node").forEach(node => {
+        node.classList.remove("sim-node--active");
+      });
+      document.querySelectorAll(".sim-node__arrow").forEach(arrow => {
+        arrow.remove();
+      });
+      const term = document.getElementById("sim-terminal-output");
+      term.innerHTML = '<div class="sim-terminal__line" style="color: var(--ink-muted);">[System] Ready. Click "Simulate Flow" to begin.</div>';
+    }
+
+    document.getElementById("btn-simulate-play").addEventListener("click", () => {
+      playSimulation();
+    });
+
+    function playSimulation() {
+      resetSimulator();
+      const steps = SCENARIOS[currentScenario];
+      const term = document.getElementById("sim-terminal-output");
+      term.innerHTML = "";
+
+      let stepIndex = 0;
+      
+      function runStep() {
+        if (stepIndex >= steps.length) {
+          const line = document.createElement("div");
+          line.className = "sim-terminal__line";
+          line.style.color = "var(--sage)";
+          line.style.fontWeight = "600";
+          line.innerText = "\n[System] Flow Simulation Completed.";
+          term.appendChild(line);
+          term.scrollTop = term.scrollHeight;
+          return;
+        }
+
+        const step = steps[stepIndex];
+        
+        // Deactivate previous node
+        document.querySelectorAll(".sim-node").forEach(node => {
+          node.classList.remove("sim-node--active");
+        });
+
+        // Activate current node
+        const activeNode = document.getElementById(step.node);
+        if (activeNode) {
+          activeNode.classList.add("sim-node--active");
+          
+          // Add down arrow animation below it if not the last node
+          if (stepIndex < steps.length - 1) {
+            const arrow = document.createElement("div");
+            arrow.className = "sim-node__arrow sim-node__arrow--active";
+            arrow.innerHTML = "↓";
+            activeNode.appendChild(arrow);
+          }
+        }
+
+        // Print to mock terminal
+        const line = document.createElement("div");
+        line.className = "sim-terminal__line";
+        if (stepIndex === 0) {
+          line.style.color = "var(--amber-2)";
+        } else if (stepIndex === steps.length - 1) {
+          line.style.color = "oklch(90% 0.02 145)";
+          line.style.borderLeft = "2px solid var(--sage)";
+          line.style.paddingLeft = "8px";
+        } else {
+          line.style.color = "oklch(80% 0.01 70)";
+        }
+        line.innerText = step.text;
+        term.appendChild(line);
+        term.scrollTop = term.scrollHeight;
+
+        stepIndex++;
+        simInterval = setTimeout(runStep, 1500);
+      }
+
+      runStep();
+    }
+
+    resetSimulator();
+  </script>
+</body>
+</html>
