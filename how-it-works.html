@@ -763,6 +763,277 @@
       user-select: none;
     }
 
+    /* User Workflow Section Styles */
+    .grid-basics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 24px 0 32px 0;
+    }
+
+    .card-basic {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-basic:hover {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-basic__title {
+      font-family: var(--ff-display);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-basic__icon {
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .modes-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+      margin: 24px 0 32px 0;
+    }
+
+    @media (max-width: 768px) {
+      .modes-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Workflow Stepper Widget */
+    .workflow-widget {
+      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      margin: 30px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .workflow-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+    }
+
+    .workflow-tab-btn {
+      padding: 10px 20px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      background: var(--paper-3);
+      font-family: var(--ff-ui);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--ink-2);
+    }
+
+    .workflow-tab-btn:hover {
+      background: var(--paper-2);
+      color: var(--ink);
+    }
+
+    .workflow-tab-btn--active {
+      background: var(--amber);
+      color: white;
+      border-color: var(--amber);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workflow-body {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      min-height: 480px;
+    }
+
+    @media (max-width: 768px) {
+      .workflow-body {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+    }
+
+    .workflow-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .workflow-steps-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .workflow-steps-list::-webkit-scrollbar-track {
+      background: var(--paper-3);
+      border-radius: 3px;
+    }
+    .workflow-steps-list::-webkit-scrollbar-thumb {
+      background: var(--ink-faint);
+      border-radius: 3px;
+    }
+    .workflow-steps-list::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-muted);
+    }
+
+    .workflow-step-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      background: var(--paper-3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+    }
+
+    .workflow-step-card:hover {
+      background: var(--paper-2);
+      border-color: var(--ink-faint);
+      transform: translateX(4px);
+    }
+
+    .workflow-step-card--active {
+      background: var(--paper);
+      border-color: var(--amber);
+      box-shadow: var(--shadow-sm);
+      transform: translateX(6px);
+    }
+
+    .workflow-step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--paper-edge);
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-mono);
+      font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .workflow-step-card--active .workflow-step-number {
+      background: var(--amber);
+      color: white;
+    }
+
+    .workflow-step-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .workflow-step-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .workflow-step-agent {
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .workflow-detail-pane {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+      overflow-y: auto;
+      max-height: 520px;
+    }
+
+    .workflow-detail-header {
+      border-bottom: 1px solid var(--rule-soft);
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+    }
+
+    .workflow-detail-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: var(--r-sm);
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .workflow-detail-title {
+      font-family: var(--ff-display);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .workflow-detail-desc {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    .workflow-detail-action {
+      background: var(--paper-2);
+      border-left: 3px solid var(--agent-color, var(--amber));
+      padding: 12px 16px;
+      border-radius: 0 var(--r) var(--r) 0;
+      font-size: 13px;
+    }
+
+    .workflow-debater-toast {
+      grid-column: 1 / -1;
+      background: var(--wine-soft);
+      border: 1px solid var(--rule);
+      border-left: 4px solid var(--c-debater);
+      border-radius: var(--r);
+      padding: 14px 18px;
+      font-size: 13.5px;
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .workflow-debater-toast p {
+      margin: 0;
+      color: var(--ink-2);
+    }
+
     /* Responsive adjustments */
     @media (max-width: 1024px) {
       .shell {
@@ -795,6 +1066,7 @@
 
       <ul class="nav-menu">
         <li class="nav-item nav-item--active" id="nav-intro"><a href="#intro">Architecture Overview</a></li>
+        <li class="nav-item" id="nav-user-workflow"><a href="#user-workflow">User Workflow</a></li>
         <li class="nav-item" id="nav-agents"><a href="#agents">Cooperative Agents</a></li>
         <li class="nav-item" id="nav-simulator"><a href="#simulator">Interactive Simulator</a></li>
         <li class="nav-item" id="nav-passage"><a href="#passage">Passage Editing</a></li>
@@ -916,6 +1188,111 @@
                 <text x="55" y="48" text-anchor="middle" font-size="9" fill="var(--ink-muted)">JSON style matrices</text>
               </g>
             </svg>
+          </div>
+        </section>
+
+        <!-- Section: User Workflow -->
+        <section id="user-workflow">
+          <h2>User Workflow & How to Work</h2>
+          <p>
+            Dynamic Juno is designed to assist you from the initial spark of an idea to a finalized, polished manuscript. By collaborating with specialized AI agents, you can maintain full creative control while leveraging automated planning, drafting, and analysis tools.
+          </p>
+
+          <h3>The Basics of Working in Dynamic Juno</h3>
+          <p>
+            Understanding the core interface interactions will help you write more efficiently:
+          </p>
+
+          <div class="grid-basics">
+            <div class="card-basic">
+              <div class="card-basic__title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-basic__icon"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>Project-Centric Workspace</span>
+              </div>
+              <p>
+                All your work is organized within <strong>projects</strong>. Each project contains its own ideas, outlines, characters, and chapters. As you work, agents generate and save local files (artifacts) on disk, creating a smarter, more responsive workspace context.
+              </p>
+            </div>
+
+            <div class="card-basic">
+              <div class="card-basic__title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-basic__icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>Natural Language & Intent Routing</span>
+              </div>
+              <p>
+                Simply express what you want to do in natural language (e.g., <em>"Brainstorm some ideas about..."</em>). The Coordinator Agent automatically interprets your intent and routes the task to the correct specialist. You can also target agents directly using chat commands like <code>@writer</code> or by clicking sidebar buttons.
+              </p>
+            </div>
+
+            <div class="card-basic">
+              <div class="card-basic__title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-basic__icon"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                <span>Hybrid Collaboration</span>
+              </div>
+              <p>
+                Dynamic Juno gives you multiple ways to edit. Use the chat box to converse, query, and coordinate tasks with your agent network, and use the side-by-side artifact modals to edit outlines and drafts manually, giving you fine-grained control.
+              </p>
+            </div>
+          </div>
+
+          <h3>Application Modes</h3>
+          <p>
+            Dynamic Juno can adapt its context configuration and agent behavior based on your book's structure and genre:
+          </p>
+
+          <div class="modes-container">
+            <div class="card-basic">
+              <div class="card-basic__title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-basic__icon"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <span>1. Multi-Book Mode</span>
+              </div>
+              <p>
+                Manage a multi-part series or collection within a single project. Under Multi-Book Mode, the directory structure supports a parent metadata level and individual subfolders or outline trackers for each book, letting agents maintain long-term series consistency.
+              </p>
+            </div>
+
+            <div class="card-basic">
+              <div class="card-basic__title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-basic__icon"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span>2. Fiction vs. Non-Fiction Mode</span>
+              </div>
+              <p>
+                Switch between creative fiction and structured non-fiction. In <strong>Fiction Mode</strong>, agents focus on narrative pacing, character voice, and dramatic world-building. In <strong>Non-Fiction Mode</strong>, the Research Agent is prioritized, outline structures enforce argument hierarchy, and the Editor verifies references and factual claims.
+              </p>
+            </div>
+          </div>
+
+          <h3>Interactive Workflow Stepper</h3>
+          <p>
+            Explore the recommended stages of writing and editing. Select a phase below, and click individual steps to view their detailed roles, participating agents, and output files.
+          </p>
+
+          <!-- Interactive Workflow Stepper Component -->
+          <div class="workflow-widget">
+            <div class="workflow-tabs">
+              <button class="workflow-tab-btn workflow-tab-btn--active" id="btn-wf-writing" onclick="switchWorkflowTab('writing')">Writing Phase</button>
+              <button class="workflow-tab-btn" id="btn-wf-editing" onclick="switchWorkflowTab('editing')">Editing Phase</button>
+            </div>
+
+            <div class="workflow-body">
+              <!-- Left side: Scrollable Step Cards -->
+              <div class="workflow-steps-list" id="workflow-steps-container">
+                <!-- Dynamically populated via JS -->
+              </div>
+
+              <!-- Right side: Detail Pane -->
+              <div class="workflow-detail-pane" id="workflow-detail-viewer">
+                <!-- Dynamically updated via JS -->
+              </div>
+
+              <!-- Persistent Debater banner when in Writing tab -->
+              <div class="workflow-debater-toast" id="workflow-debater-banner">
+                <div style="font-size: 18px; line-height: 1;">🗣️</div>
+                <div>
+                  <strong>Debater Agent Integration:</strong> Throughout both the Writing and Editing phases, you can engage the Debater Agent to challenge your concepts, outlines, and chapter drafts, helping you catch plot holes or weak arguments before they make it into prose.
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1453,6 +1830,260 @@
 
       runStep();
     }
+
+    const WORKFLOW_DATA = {
+      writing: [
+        {
+          num: 1,
+          title: "Flesh out your idea",
+          agent: "Idea Agent",
+          color: "var(--c-idea)",
+          desc: "Engage with the Idea Agent to brainstorm high-concept hooks, plot paths, core conflicts, and themes. Use natural conversation to explore different creative branches before committing.",
+          action: "Brainstorming hooks, characters, subplots, and thematic elements with the Idea Agent."
+        },
+        {
+          num: 2,
+          title: "Commit ideas for reference",
+          agent: "Idea Agent",
+          color: "var(--c-idea)",
+          desc: "Once you have selected a concept direction, instruct the Idea Agent to save these details. They are written to a central ideas document, which acts as the reference for all other agents.",
+          action: "Writes ideas directly to <code>ideas.md</code> in the project root."
+        },
+        {
+          num: 3,
+          title: "Build the knowledge base",
+          agent: "World Builder & Research Agents",
+          color: "var(--c-worldbuilder)",
+          desc: "Call the World Building Agent to establish lore, settings, and characters. Use the Research Agent to search sources and gather external reference materials.",
+          action: "Creates specific lore files under <code>World/</code> and research dossiers under <code>research/</code>."
+        },
+        {
+          num: 4,
+          title: "Refine context manually",
+          agent: "User Action",
+          color: "var(--ink-muted)",
+          desc: "Open and manually adjust the generated ideas, world building, and research documents. Directly polishing these files ensures the underlying foundation matches your exact intent.",
+          action: "Manual edits in the editor panel or files (e.g., <code>World/characters.md</code>)."
+        },
+        {
+          num: 5,
+          title: "Begin outlining structure",
+          agent: "Outline Agent",
+          color: "var(--c-outline)",
+          desc: "Direct the Outline Agent to structure acts, chapters, and scene beats. The agent automatically scans and references the relevant parts of your ideas, world-building, and research documents.",
+          action: "Generates structured acts and chapter breakdowns in <code>outline.md</code>."
+        },
+        {
+          num: 6,
+          title: "Expand and iterate beats",
+          agent: "Outline & Idea Agents",
+          color: "var(--c-outline)",
+          desc: "Flesh out chapter beats progressively. Use the Outline Agent when you know what beats to insert, and call the Idea Agent when you hit creative blocks and need suggestions for new directions.",
+          action: "Modifies and appends structured scene cards and beats in <code>outline.md</code>."
+        },
+        {
+          num: 7,
+          title: "Curate story beats manually",
+          agent: "User Action",
+          color: "var(--ink-muted)",
+          desc: "Review the outline structure and make final manual tweaks to the act pacing, scene cards, or chapter goals directly in the editor.",
+          action: "Direct text refinements in the outline modal."
+        },
+        {
+          num: 8,
+          title: "Create style voice profile",
+          agent: "Voice Agent",
+          color: "var(--c-voice)",
+          desc: "Create a voice profile with the Voice Agent. Feed it samples of your previous writing or describe a target style. The agent extracts metrics for vocabulary, sentence length, and tone.",
+          action: "Saves a JSON voice profile matrix under <code>voice_profiles/</code>."
+        },
+        {
+          num: 9,
+          title: "Prose preparation",
+          agent: "Writer Agent",
+          color: "var(--c-writer)",
+          desc: "Work with the Writer Agent to expand the brief outline beats into a detailed scene-by-scene instruction set, preparing it with specific goals, pacing, and style rules.",
+          action: "Initializes writer sub-context containing outline beats and the active voice profile."
+        },
+        {
+          num: 10,
+          title: "Draft chapter in sections",
+          agent: "Writer Agent",
+          color: "var(--c-writer)",
+          desc: "Instruct the Writer Agent to generate prose. The agent drafts the chapter in sections, automatically prepopulating the editor so you can see the narrative expand.",
+          action: "Drafts and saves progress to <code>chapters/chapter-XX.md</code>."
+        },
+        {
+          num: 11,
+          title: "Describe large revisions",
+          agent: "Writer Agent",
+          color: "var(--c-writer)",
+          desc: "Request structural revisions or style shifts. Describe what you want changed (e.g., 'Make the dialogue faster', 'Add more sensory details to the escape scene') and have the Writer rewrite sections.",
+          action: "Regenerates targeted block sections of prose."
+        },
+        {
+          num: 12,
+          title: "Refine prose manually",
+          agent: "User Action",
+          color: "var(--ink-muted)",
+          desc: "Take over the manuscript directly. Perform fine-grained manual adjustments, line edits, and prose polishing directly inside the chapter's editor view or artifact modal.",
+          action: "Personal manual prose edits to finalize draft."
+        }
+      ],
+      editing: [
+        {
+          num: 1,
+          title: "Create reader persona",
+          agent: "Persona Agent",
+          color: "var(--c-persona)",
+          desc: "Work with the Persona Agent to define a target reader profile, specifying their background, reading preferences, expectations, and analytical style.",
+          action: "Saves a custom persona file under <code>projects/&lt;project&gt;/reader_personas/</code>."
+        },
+        {
+          num: 2,
+          title: "Simulate reader review",
+          agent: "Reader Agent",
+          color: "var(--c-reader)",
+          desc: "Instruct the Reader Agent to read through your draft chapters from the perspective of your defined reader persona. It provides feedback on pacing, character interest, and clarity.",
+          action: "Outputs a reader report evaluating reader engagement and emotional beats."
+        },
+        {
+          num: 3,
+          title: "Compile editor report",
+          agent: "Editor Agent",
+          color: "var(--c-editor)",
+          desc: "Ask the Editor Agent to compile an inspection report. It verifies spelling, grammar, stylistic consistency, and checks for loyalty to the chapter beats defined in your outline.",
+          action: "Saves a detailed report listing warnings, corrections, and outline alignment metrics."
+        },
+        {
+          num: 4,
+          title: "Debate prose & themes",
+          agent: "Debater Agent",
+          color: "var(--c-debater)",
+          desc: "Engage the Debater Agent in a critical discussion about the themes, character choices, or logical arguments in your chapter to ensure they are robust and convincing.",
+          action: "Brainstorms counter-arguments and tests plot holes in a dialog format."
+        },
+        {
+          num: 5,
+          title: "Verify factual claims",
+          agent: "Research Agent",
+          color: "var(--c-research)",
+          desc: "Use the Research Agent to double-check any historical facts, scientific processes, or technical claims in your draft, ensuring credibility.",
+          action: "Performs web and academic search lookups to confirm details."
+        },
+        {
+          num: 6,
+          title: "Cycle feedback & adjust",
+          agent: "Idea, Writer, or Coordinator",
+          color: "var(--c-coordinator)",
+          desc: "Address issues raised during review. Use the Idea Agent to resolve structural plot holes, the Writer Agent to rewrite specific passages, or let the Coordinator route your tasks.",
+          action: "Bridges the gap between analysis feedback and targeted manuscript updates."
+        },
+        {
+          num: 7,
+          title: "Final manual adjustments",
+          agent: "User Action",
+          color: "var(--ink-muted)",
+          desc: "Apply the final polish. Review and edit copy directly inside the manuscript viewer, completing the chapter to a professional, publication-ready standard.",
+          action: "Direct word processing edits to finalize copy."
+        }
+      ]
+    };
+
+    let activeWfTab = "writing";
+    let activeWfSteps = {
+      writing: 0,
+      editing: 0
+    };
+
+    window.switchWorkflowTab = function(tabId) {
+      activeWfTab = tabId;
+      
+      // Update tab buttons
+      document.getElementById("btn-wf-writing").classList.toggle("workflow-tab-btn--active", tabId === "writing");
+      document.getElementById("btn-wf-editing").classList.toggle("workflow-tab-btn--active", tabId === "editing");
+      
+      // Update debater banner visibility
+      const banner = document.getElementById("workflow-debater-banner");
+      if (tabId === "writing") {
+        banner.style.display = "flex";
+      } else {
+        banner.style.display = "none";
+      }
+
+      renderWorkflowList();
+    };
+
+    function renderWorkflowList() {
+      const container = document.getElementById("workflow-steps-container");
+      container.innerHTML = "";
+      
+      const steps = WORKFLOW_DATA[activeWfTab];
+      const activeIdx = activeWfSteps[activeWfTab];
+
+      steps.forEach((step, index) => {
+        const card = document.createElement("div");
+        card.className = `workflow-step-card ${index === activeIdx ? "workflow-step-card--active" : ""}`;
+        card.style.setProperty("--agent-color", step.color);
+        
+        card.innerHTML = `
+          <div class="workflow-step-number">${step.num}</div>
+          <div class="workflow-step-text">
+            <span class="workflow-step-title">${step.title}</span>
+            <span class="workflow-step-agent" style="color: ${step.color}">${step.agent}</span>
+          </div>
+        `;
+        
+        card.addEventListener("click", () => selectWorkflowStep(index));
+        container.appendChild(card);
+      });
+
+      updateWorkflowDetail();
+    }
+
+    function selectWorkflowStep(index) {
+      activeWfSteps[activeWfTab] = index;
+      
+      // Update active card class
+      const cards = document.querySelectorAll(".workflow-step-card");
+      cards.forEach((card, idx) => {
+        card.classList.toggle("workflow-step-card--active", idx === index);
+        const stepNum = card.querySelector(".workflow-step-number");
+        if (idx === index) {
+          stepNum.style.background = "var(--amber)";
+          stepNum.style.color = "white";
+        } else {
+          stepNum.style.background = "";
+          stepNum.style.color = "";
+        }
+      });
+
+      updateWorkflowDetail();
+    }
+
+    function updateWorkflowDetail() {
+      const steps = WORKFLOW_DATA[activeWfTab];
+      const activeIdx = activeWfSteps[activeWfTab];
+      const step = steps[activeIdx];
+      
+      if (!step) return;
+
+      const viewer = document.getElementById("workflow-detail-viewer");
+      viewer.innerHTML = `
+        <div class="workflow-detail-header">
+          <span class="workflow-detail-badge" style="background: ${step.color}22; color: ${step.color}">${step.agent}</span>
+          <h4 class="workflow-detail-title" style="margin: 4px 0 0 0;">Step ${step.num}: ${step.title}</h4>
+        </div>
+        <p class="workflow-detail-desc">${step.desc}</p>
+        <div class="workflow-detail-action" style="--agent-color: ${step.color}">
+          <strong style="display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: ${step.color}; margin-bottom: 4px;">Key Activity</strong>
+          <span style="color: var(--ink);">${step.action}</span>
+        </div>
+      `;
+    }
+
+    // Initialize workflow widget
+    switchWorkflowTab("writing");
 
     resetSimulator();
   </script>
